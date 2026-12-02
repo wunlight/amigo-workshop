@@ -18,6 +18,10 @@ func (s *SparepartService) Create(ctx context.Context, input SparepartInput) (Sp
 	return s.repo.Create(ctx, sp)
 }
 
+func (s *SparepartService) List(ctx context.Context) ([]Sparepart, error) {
+	return s.repo.List(ctx)
+}
+
 func (s *SparepartService) GetByID(ctx context.Context, id string) (Sparepart, error) {
 	return s.repo.GetByID(ctx, id)
 }

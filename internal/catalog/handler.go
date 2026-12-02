@@ -19,6 +19,7 @@ func NewHandler(spareparts *SparepartService, logger *slog.Logger) *Handler {
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /spareparts", h.createSparepart)
+	mux.HandleFunc("GET /spareparts", h.listSparepart)
 	mux.HandleFunc("GET /spareparts/{id}", h.getSparepart)
 	mux.HandleFunc("PUT /spareparts/{id}", h.updateSparepart)
 }
@@ -45,6 +46,16 @@ func (h *Handler) createSparepart(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusCreated, sp)
+}
+
+func (h *Handler) listSparepart(w http.ResponseWriter, r *http.Request) {
+	sp, err := h.spareparts.List(r.Context())
+	if err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, sp)
 }
 
 func (h *Handler) getSparepart(w http.ResponseWriter, r *http.Request) {

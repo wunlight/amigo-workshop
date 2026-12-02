@@ -1,3 +1,19 @@
+<script setup lang="ts">
+interface Sparepart {
+  id: string
+  name: string
+  default_price: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+const { data: spareparts, pending, error, refresh } = useFetch<Sparepart[]>('/api/v1/spareparts', {
+  key: 'spareparts',
+  default: () => []
+})
+</script>
+
 <template>
   <div class="flex flex-col mx-auto py-6 max-w-7xl">
     <div class="flex items-center justify-between">
@@ -8,8 +24,15 @@
       </button>
     </div>
     <hr class="my-4.5 border-slate-300">
-    <div class="grid grid-cols-5 gap-3">
-      <SparepartCard name="Name" :default-price="999999" />
+
+    <div v-if="pending" class="text-center">Loading...</div>
+    <div v-else-if="error" class="flex flex-col items-center gap-3">
+      <span>Failed to load spareparts.</span>
+      <button class="hover:bg-slate-50 border border-slate-300" @click="refresh()">Retry</button>
+    </div>
+    <div v-else-if="spareparts?.length <= 0" class="text-center">No sparepart found.</div>
+    <div v-else class="grid grid-cols-5 gap-3">
+      <SparepartCard v-for="sp in spareparts" :key="sp.id" :name="sp.name" :default-price="sp.default_price" />
     </div>
   </div>
 </template>
