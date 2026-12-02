@@ -1,1 +1,28 @@
 @import 'tailwindcss';
+
+@plugin '@iconify/tailwind4';
+
+html {
+  color: var(--color-slate-950);
+  background-color: var(--color-slate-200);
+}
+
+button {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding-inline: .7rem;
+  height: 2.25rem;
+  border-radius: 0.325rem;
+  transition: transform .2s ease;
+  cursor: pointer;
+}
+
+button:active {
+  transform: scale(95%);
+}
+
+button:disabled {
+  opacity: 50%;
+  pointer-events: none;
+}
