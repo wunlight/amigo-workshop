@@ -1,0 +1,15 @@
+-- +goose Up
+CREATE TABLE sales (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  payment_method TEXT,
+  total_amount   INT4 NOT NULL CHECK (total_amount >= 0),
+  notes          TEXT,
+  sold_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
+  voided_at      TIMESTAMPTZ,
+  created_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  created_by     UUID NOT NULL REFERENCES users(id)
+);
+CREATE INDEX sales_sold_at_idx ON sales (sold_at DESC);
+
+-- +goose Down
+DROP TABLE sales;
