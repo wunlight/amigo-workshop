@@ -35,7 +35,7 @@ func NewSparepart(name string, price int32) (Sparepart, error) {
 	}, nil
 }
 
-type CreateSparepartInput struct {
+type SparepartInput struct {
 	Name         string
 	DefaultPrice int32
 }

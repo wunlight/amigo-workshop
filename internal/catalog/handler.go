@@ -20,21 +20,22 @@ func NewHandler(spareparts *SparepartService, logger *slog.Logger) *Handler {
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /spareparts", h.createSparepart)
 	mux.HandleFunc("GET /spareparts/{id}", h.getSparepart)
+	mux.HandleFunc("PUT /spareparts/{id}", h.updateSparepart)
 }
 
-type createSparepartRequest struct {
+type sparepartRequest struct {
 	Name         string `json:"name"`
 	DefaultPrice int32  `json:"default_price"`
 }
 
 func (h *Handler) createSparepart(w http.ResponseWriter, r *http.Request) {
-	var req createSparepartRequest
+	var req sparepartRequest
 	if err := decodeJSON(w, r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
-	sp, err := h.spareparts.Create(r.Context(), CreateSparepartInput{
+	sp, err := h.spareparts.Create(r.Context(), SparepartInput{
 		Name:         req.Name,
 		DefaultPrice: req.DefaultPrice,
 	})
@@ -54,6 +55,25 @@ func (h *Handler) getSparepart(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, sp)
+}
+
+func (h *Handler) updateSparepart(w http.ResponseWriter, r *http.Request) {
+	var req sparepartRequest
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	sp, err := h.spareparts.Update(r.Context(), r.PathValue("id"), SparepartInput{
+		Name:         req.Name,
+		DefaultPrice: req.DefaultPrice,
+	})
+	if err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, sp)
 }
 
 func (h *Handler) handleError(w http.ResponseWriter, r *http.Request, err error) {
