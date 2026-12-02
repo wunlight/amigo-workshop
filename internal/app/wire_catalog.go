@@ -8,7 +8,11 @@ import (
 )
 
 func catalogModule(db *sql.DB, logger *slog.Logger) routeRegistrar {
-	repo := catalog.NewSparepartRepo(db)
-	svc := catalog.NewSparepartService(repo)
-	return catalog.NewHandler(svc, logger)
+	spRepo := catalog.NewSparepartRepo(db)
+	spSvc := catalog.NewSparepartService(spRepo)
+
+	opRepo := catalog.NewOperationRepo(db)
+	opSvc := catalog.NewOperationService(opRepo)
+
+	return catalog.NewHandler(spSvc, opSvc, logger)
 }

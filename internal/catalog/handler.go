@@ -14,8 +14,8 @@ type Handler struct {
 	logger     *slog.Logger
 }
 
-func NewHandler(spareparts *SparepartService, logger *slog.Logger) *Handler {
-	return &Handler{spareparts: spareparts, logger: logger}
+func NewHandler(spareparts *SparepartService, operations *OperationService, logger *slog.Logger) *Handler {
+	return &Handler{spareparts: spareparts, operations: operations, logger: logger}
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
