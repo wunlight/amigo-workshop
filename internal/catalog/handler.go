@@ -10,6 +10,7 @@ import (
 
 type Handler struct {
 	spareparts *SparepartService
+	operations *OperationService
 	logger     *slog.Logger
 }
 
@@ -22,6 +23,11 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /spareparts", h.listSparepart)
 	mux.HandleFunc("GET /spareparts/{id}", h.getSparepart)
 	mux.HandleFunc("PUT /spareparts/{id}", h.updateSparepart)
+
+	mux.HandleFunc("POST /operations", h.createOperation)
+	mux.HandleFunc("GET /operations", h.listOperation)
+	mux.HandleFunc("GET /operations/{id}", h.getOperation)
+	mux.HandleFunc("PUT /operations/{id}", h.updateOperation)
 }
 
 type sparepartRequest struct {
@@ -87,6 +93,69 @@ func (h *Handler) updateSparepart(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, http.StatusCreated, sp)
 }
 
+type operationRequest struct {
+	Name         string `json:"name"`
+	DefaultPrice int32  `json:"default_price"`
+}
+
+func (h *Handler) createOperation(w http.ResponseWriter, r *http.Request) {
+	var req operationRequest
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	sp, err := h.operations.Create(r.Context(), OperationInput{
+		Name:         req.Name,
+		DefaultPrice: req.DefaultPrice,
+	})
+	if err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, sp)
+}
+
+func (h *Handler) listOperation(w http.ResponseWriter, r *http.Request) {
+	sp, err := h.operations.List(r.Context())
+	if err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, sp)
+}
+
+func (h *Handler) getOperation(w http.ResponseWriter, r *http.Request) {
+	sp, err := h.operations.GetByID(r.Context(), r.PathValue("id"))
+	if err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, sp)
+}
+
+func (h *Handler) updateOperation(w http.ResponseWriter, r *http.Request) {
+	var req operationRequest
+	if err := decodeJSON(w, r, &req); err != nil {
+		writeError(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+
+	sp, err := h.operations.Update(r.Context(), r.PathValue("id"), OperationInput{
+		Name:         req.Name,
+		DefaultPrice: req.DefaultPrice,
+	})
+	if err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	writeJSON(w, http.StatusCreated, sp)
+}
+
 func (h *Handler) handleError(w http.ResponseWriter, r *http.Request, err error) {
 	var ve *ValidationError
 
@@ -94,9 +163,9 @@ func (h *Handler) handleError(w http.ResponseWriter, r *http.Request, err error)
 	case errors.As(err, &ve):
 		writeError(w, http.StatusUnprocessableEntity, ve.Message)
 	case errors.Is(err, ErrNotFound):
-		writeError(w, http.StatusNotFound, "sparepart not found")
+		writeError(w, http.StatusNotFound, "entity not found")
 	case errors.Is(err, ErrConflict):
-		writeError(w, http.StatusConflict, "sparepart with this name already exists")
+		writeError(w, http.StatusConflict, "entity with this name already exists")
 	default:
 		h.logger.Error("internal error", "err", err, "method", r.Method, "path", r.URL.Path)
 		writeError(w, http.StatusInternalServerError, "internal server error")
