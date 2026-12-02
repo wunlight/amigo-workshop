@@ -26,3 +26,18 @@ button:disabled {
   opacity: 50%;
   pointer-events: none;
 }
+
+input {
+  padding-inline: .7rem;
+  height: 2.25rem;
+  border: 1px solid var(--color-slate-300);
+  border-radius: 0.325rem;
+}
+
+input:focus {
+  outline-color: var(--color-blue-500);
+}
+
+hr {
+  border-color: var(--color-slate-300);
+}
