@@ -36,7 +36,6 @@ export interface CheckoutPayload {
   idempotency_key: string
   payment_method: PaymentMethod
   notes: string
-  sold_at: string
   spareparts: SparepartItemPayload[]
   operations: OperationItemPayload[]
 }

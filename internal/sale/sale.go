@@ -66,7 +66,6 @@ type SaleInput struct {
 	IdempotencyKey string          `json:"idempotency_key"`
 	PaymentMethod  PaymentMethod   `json:"payment_method"`
 	Notes          string          `json:"notes"`
-	SoldAt         *time.Time      `json:"sold_at"`
 	Items          []SaleItemInput `json:"items"`
 }
 
@@ -83,7 +82,7 @@ const (
 	maxItemsPerSale      = 100
 )
 
-func NewSale(input SaleInput, createdBy string, now time.Time) (Sale, error) {
+func NewSale(input SaleInput, createdBy string) (Sale, error) {
 	var errs []error
 
 	key := strings.TrimSpace(input.IdempotencyKey)
@@ -120,18 +119,11 @@ func NewSale(input SaleInput, createdBy string, now time.Time) (Sale, error) {
 		return Sale{}, errors.Join(errs...)
 	}
 
-	soldAt := now
-	if input.SoldAt != nil && !input.SoldAt.IsZero() {
-		soldAt = *input.SoldAt
-	}
-
 	return Sale{
 		IdempotencyKey: key,
 		PaymentMethod:  input.PaymentMethod,
 		TotalAmount:    int32(total),
 		Notes:          strings.TrimSpace(input.Notes),
-		SoldAt:         soldAt,
-		CreatedAt:      now,
 		CreatedBy:      createdBy,
 		Items:          items,
 	}, nil
