@@ -1,9 +1,14 @@
 <script setup lang="ts">
 import type { Operation, OperationForm } from '~/types/operation.type'
 
-const { data: operations, pending, error, refresh } = useFetch<Operation[]>('/api/v1/operations', {
+const {
+  data: operations,
+  pending,
+  error,
+  refresh,
+} = useFetch<Operation[]>('/api/v1/operations', {
   key: 'operations',
-  default: () => []
+  default: () => [],
 })
 
 const createDefaultForm = (): OperationForm => ({
@@ -27,13 +32,13 @@ const openForm = async (id?: string) => {
     showForm.value = true
     return
   }
-  
+
   try {
     const operation = await $fetch<Operation>(`/api/v1/operations/${id}`)
 
     resetForm({
       name: operation.name,
-      default_price: operation.default_price
+      default_price: operation.default_price,
     })
 
     formIdCtx.value = id
@@ -56,14 +61,12 @@ const submitForm = async () => {
       method: 'PUT',
       body: payload,
     })
-    const index = operations.value?.findIndex(
-      sp => sp.id === updatedOperation.id
-    )
+    const index = operations.value?.findIndex((sp) => sp.id === updatedOperation.id)
     if (index !== undefined && index !== -1) {
       operations.value![index] = updatedOperation
     }
   } else {
-    const newOperation = await $fetch<Operation>("/api/v1/operations", {
+    const newOperation = await $fetch<Operation>('/api/v1/operations', {
       method: 'POST',
       body: payload,
     })
@@ -78,7 +81,11 @@ const submitForm = async () => {
     <div class="flex items-center justify-between">
       <h6 class="font-medium text-2xl">Operations</h6>
       <div class="flex gap-3">
-        <button v-if="!pending && !error && operations.length > 0" class="hover:bg-slate-50 border border-slate-300" @click="refresh()">
+        <button
+          v-if="!pending && !error && operations.length > 0"
+          class="hover:bg-slate-50 border border-slate-300"
+          @click="refresh()"
+        >
           <span class="icon-[tabler--refresh]"></span>
         </button>
         <button class="text-slate-50 bg-blue-500 hover:bg-blue-600" @click="openForm()">
@@ -87,7 +94,7 @@ const submitForm = async () => {
         </button>
       </div>
     </div>
-    <hr class="my-4.5">
+    <hr class="my-4.5" />
 
     <div v-if="pending" class="text-center">Loading...</div>
     <div v-else-if="error" class="flex flex-col items-center gap-3">
@@ -96,7 +103,13 @@ const submitForm = async () => {
     </div>
     <div v-else-if="operations?.length <= 0" class="text-center">No operation found.</div>
     <div v-else class="grid grid-cols-5 gap-3">
-      <OperationCard v-for="sp in operations" :key="sp.id" :name="sp.name" :default-price="sp.default_price" @edit-actions="openForm(sp.id)" />
+      <OperationCard
+        v-for="sp in operations"
+        :key="sp.id"
+        :name="sp.name"
+        :default-price="sp.default_price"
+        @edit-actions="openForm(sp.id)"
+      />
     </div>
 
     <UiDialog v-model="showForm">
@@ -112,7 +125,9 @@ const submitForm = async () => {
         <hr class="my-4" />
         <div class="flex justify-end gap-3">
           <button class="text-slate-700 border border-slate-300" @click="closeForm">Cancel</button>
-          <button class="text-slate-50 bg-blue-500 hover:bg-blue-600" @click="submitForm">Submit</button>
+          <button class="text-slate-50 bg-blue-500 hover:bg-blue-600" @click="submitForm">
+            Submit
+          </button>
         </div>
       </div>
     </UiDialog>

@@ -32,10 +32,7 @@ async function toggle() {
 function handleClickOutside(event: MouseEvent) {
   const target = event.target as Node
 
-  if (
-    triggerRef.value?.contains(target) ||
-    popoverRef.value?.contains(target)
-  ) {
+  if (triggerRef.value?.contains(target) || popoverRef.value?.contains(target)) {
     return
   }
 
@@ -74,12 +71,7 @@ const popoverStyle = computed(() => ({
     </div>
 
     <Teleport to="body">
-      <div
-        v-if="isOpen"
-        ref="popoverRef"
-        class="popover"
-        :style="popoverStyle"
-      >
+      <div v-if="isOpen" ref="popoverRef" class="popover" :style="popoverStyle">
         <slot />
       </div>
     </Teleport>

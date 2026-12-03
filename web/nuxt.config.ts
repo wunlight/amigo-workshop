@@ -1,15 +1,17 @@
-import tailwind from '@tailwindcss/vite';
+import tailwind from '@tailwindcss/vite'
 
 export default defineNuxtConfig({
-  compatibilityDate: "2025-07-15",
+  compatibilityDate: '2025-07-15',
 
   runtimeConfig: {
-    apiBase: process.env.API_BASE_URL || "http://localhost:8080",
+    apiBase: process.env.API_BASE_URL || 'http://localhost:8080',
   },
 
-  css: ["~/assets/css/main.css"],
+  modules: ['@pinia/nuxt'],
+
+  css: ['~/assets/css/main.css'],
 
   vite: {
-    plugins: [tailwind()]
-  }
-});
+    plugins: [tailwind()],
+  },
+})

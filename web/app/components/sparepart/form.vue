@@ -10,7 +10,12 @@ const form = defineModel<SparepartForm>({ required: true })
     </div>
     <div class="flex flex-col gap-1">
       <label for="default_price" class="text-sm text-slate-500">Default Price</label>
-      <input v-model.number="form.default_price" type="number" placeholder="Enter sparepart default price" id="default_price" />
+      <input
+        v-model.number="form.default_price"
+        type="number"
+        placeholder="Enter sparepart default price"
+        id="default_price"
+      />
     </div>
   </form>
 </template>

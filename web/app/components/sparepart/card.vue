@@ -12,8 +12,8 @@ const emit = defineEmits<{
 <template>
   <div class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-300 rounded-md">
     <div class="flex flex-col gap-1.5 w-full">
-      <h6 class="font-medium text-lg">{{name}}</h6>
-      <p class="text-sm text-slate-500">Rp. {{defaultPrice.toLocaleString('id-ID')}}</p>
+      <h6 class="font-medium text-lg">{{ name }}</h6>
+      <p class="text-sm text-slate-500">Rp. {{ defaultPrice.toLocaleString('id-ID') }}</p>
     </div>
     <UiPopover>
       <template #trigger="{ toggle }">

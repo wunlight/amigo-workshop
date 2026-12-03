@@ -34,10 +34,7 @@ onUnmounted(() => {
       v-if="isOpen"
       class="fixed inset-0 z-9999 grid place-content-center bg-slate-950/50 backdrop-blur"
     >
-      <div
-        role="dialog"
-        aria-modal="true"
-      >
+      <div role="dialog" aria-modal="true">
         <slot />
       </div>
     </div>
