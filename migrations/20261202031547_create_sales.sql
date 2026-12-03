@@ -2,7 +2,7 @@
 CREATE TABLE sales (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   idempotency_key UUID NOT NULL UNIQUE,
-  payment_method  TEXT,
+  payment_method TEXT NOT NULL CHECK (payment_method IN ('CASH', 'TRANSFER', 'QRIS')),
   total_amount    INT4 NOT NULL CHECK (total_amount >= 0),
   notes           TEXT,
   sold_at         TIMESTAMPTZ NOT NULL DEFAULT now(),
