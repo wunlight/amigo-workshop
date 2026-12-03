@@ -13,6 +13,8 @@ export const useCartStore = defineStore('cart', {
     isInCart: (state) => (id: string) => state.items.some((item) => item.refId === id),
 
     getItem: (state) => (id: string) => state.items.find((item) => item.refId === id),
+
+    getItemQty: (state) => (id: string) => state.items.find((item) => item.refId === id)?.qty ?? 0,
   },
 
   actions: {
