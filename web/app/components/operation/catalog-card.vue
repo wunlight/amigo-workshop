@@ -5,7 +5,7 @@ defineProps<{
 }>()
 
 const emit = defineEmits<{
-  'add-item': [data: Operation]
+  'add-item': [data: Operation, type: 'operation']
   'remove-item': [id: string]
 }>()
 </script>
@@ -26,7 +26,7 @@ const emit = defineEmits<{
     <button
       v-else
       class="shrink-0 justify-center px-0! size-7! text-slate-50 bg-blue-500 hover:bg-blue-600"
-      @click="emit('add-item', data)"
+      @click="emit('add-item', data, 'operation')"
     >
       <span class="icon-[tabler--plus]"></span>
     </button>

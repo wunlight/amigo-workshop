@@ -17,10 +17,11 @@ const { data: spareparts } = useFetch<Sparepart[]>('/api/v1/spareparts', {
 
 const cart = useCartStore()
 
-const addItemToCart = (data: Operation | Sparepart) => {
+const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepart') => {
   const cartLine: CartLine = {
     lineId: crypto.randomUUID(),
     refId: data.id,
+    type: type,
     name: data.name,
     unitPrice: data.default_price,
     qty: 1,
@@ -101,16 +102,16 @@ const addItemToCart = (data: Operation | Sparepart) => {
         <hr class="my-3" />
         <div class="flex flex-col gap-1.5">
           <div class="flex justify-between text-sm text-slate-500">
-            <p>Total Operations</p>
-            <p>Rp. 999.999</p>
+            <p>Total</p>
+            <p>Rp. {{ cart.getOperationAmount.toLocaleString('id-ID') }}</p>
           </div>
           <div class="flex justify-between text-sm text-slate-500">
-            <p>Total Spareparts</p>
-            <p>Rp. 999.999</p>
+            <p>Total</p>
+            <p>Rp. {{ cart.getSparepartAmount.toLocaleString('id-ID') }}</p>
           </div>
           <div class="flex justify-between font-medium">
             <p>Grand Total</p>
-            <p>Rp. 999.999</p>
+            <p>Rp. {{ cart.getGrandTotal.toLocaleString('id-ID') }}</p>
           </div>
         </div>
         <hr class="my-3" />

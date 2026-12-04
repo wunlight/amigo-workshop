@@ -15,6 +15,18 @@ export const useCartStore = defineStore('cart', {
     getItem: (state) => (id: string) => state.items.find((item) => item.refId === id),
 
     getItemQty: (state) => (id: string) => state.items.find((item) => item.refId === id)?.qty ?? 0,
+
+    getSparepartAmount: (state) =>
+      state.items
+        .filter((item) => item.type === 'sparepart')
+        .reduce((acc, item) => acc + item.unitPrice * item.qty, 0),
+
+    getOperationAmount: (state) =>
+      state.items
+        .filter((item) => item.type === 'operation')
+        .reduce((acc, item) => acc + item.unitPrice * item.qty, 0),
+
+    getGrandTotal: (state) => state.items.reduce((acc, next) => acc + next.unitPrice * next.qty, 0)
   },
 
   actions: {
