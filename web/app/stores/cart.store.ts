@@ -26,7 +26,7 @@ export const useCartStore = defineStore('cart', {
         .filter((item) => item.type === 'operation')
         .reduce((acc, item) => acc + item.unitPrice * item.qty, 0),
 
-    getGrandTotal: (state) => state.items.reduce((acc, next) => acc + next.unitPrice * next.qty, 0)
+    getGrandTotal: (state) => state.items.reduce((acc, next) => acc + next.unitPrice * next.qty, 0),
   },
 
   actions: {

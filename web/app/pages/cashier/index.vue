@@ -5,17 +5,42 @@ definePageMeta({
   alias: ['/'],
 })
 
-const { data: operations } = useFetch<Operation[]>('/api/v1/operations', {
+const {
+  data: operations,
+  pending: operationPending,
+  error: operationError,
+  refresh: refreshOperation,
+} = useFetch<Operation[]>('/api/v1/operations', {
   key: 'operations',
   default: () => [],
 })
 
-const { data: spareparts } = useFetch<Sparepart[]>('/api/v1/spareparts', {
+const {
+  data: spareparts,
+  pending: sparepartPending,
+  error: sparepartError,
+  refresh: refreshSparepart,
+} = useFetch<Sparepart[]>('/api/v1/spareparts', {
   key: 'spareparts',
   default: () => [],
 })
 
 const cart = useCartStore()
+
+const showForm = ref(false)
+const formType = ref<'operation' | 'sparepart' | null>(null)
+
+const createOperationForm = (): OperationForm => ({
+  name: '',
+  default_price: 0,
+})
+const createSparepartForm = (): SparepartForm => ({
+  name: '',
+  default_price: 0,
+})
+
+const operationForm = ref<OperationForm>(createOperationForm())
+const sparepartForm = ref<SparepartForm>(createSparepartForm())
 
 const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepart') => {
   const cartLine: CartLine = {
@@ -28,6 +53,54 @@ const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepa
   }
   cart.addItem(cartLine)
 }
+
+const openForm = (type: 'operation' | 'sparepart') => {
+  formType.value = type
+
+  if (type === 'operation') {
+    operationForm.value = createOperationForm()
+  } else {
+    sparepartForm.value = createSparepartForm()
+  }
+
+  showForm.value = true
+}
+
+const closeForm = () => {
+  showForm.value = false
+  formType.value = null
+}
+
+const submitForm = async () => {
+  try {
+    switch (formType.value) {
+      case 'operation':
+        const createdOperation = await $fetch('/api/v1/operations', {
+          method: 'POST',
+          body: operationForm.value,
+        })
+
+        operations.value.push(createdOperation)
+        addItemToCart(createdOperation, 'operation')
+        break
+      case 'sparepart':
+        const createdSparepart = await $fetch('/api/v1/spareparts', {
+          method: 'POST',
+          body: sparepartForm.value,
+        })
+
+        spareparts.value.push(createdSparepart)
+        addItemToCart(createdSparepart, 'sparepart')
+        break
+      default:
+        return
+    }
+
+    closeForm()
+  } catch (e) {
+    console.error('failed to create item: ', e)
+  }
+}
 </script>
 
 <template>
@@ -36,13 +109,24 @@ const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepa
       <div class="flex flex-col gap-3 p-3 min-h-0 h-full">
         <div class="flex items-center justify-between">
           <h6 class="font-medium text-2xl">Operations</h6>
-          <button class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600">
+          <button
+            class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
+            @click="openForm('operation')"
+          >
             <span class="icon-[tabler--plus]"></span>
             <span>Add New Operation</span>
           </button>
         </div>
         <hr />
-        <div class="flex gap-3 overflow-x-auto">
+        <div v-if="operationPending" class="text-center">Loading...</div>
+        <div v-else-if="operationError" class="flex flex-col items-center gap-3">
+          <span>Failed to load operations.</span>
+          <button class="hover:bg-slate-50 border border-slate-300" @click="refreshOperation()">
+            Retry
+          </button>
+        </div>
+        <div v-else-if="operations?.length <= 0" class="text-center">No operation found.</div>
+        <div v-else class="flex gap-3 overflow-x-auto">
           <OperationCatalogCard
             v-for="item in operations"
             :key="item.id"
@@ -55,13 +139,24 @@ const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepa
         <div></div>
         <div class="flex items-center justify-between">
           <h6 class="font-medium text-2xl">Spareparts</h6>
-          <button class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600">
+          <button
+            class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
+            @click="openForm('sparepart')"
+          >
             <span class="icon-[tabler--plus]"></span>
             <span>Add New Sparepart</span>
           </button>
         </div>
         <hr />
-        <div class="grid grid-cols-4 gap-3 min-h-0 overflow-y-auto">
+        <div v-if="sparepartPending" class="text-center">Loading...</div>
+        <div v-else-if="sparepartError" class="flex flex-col items-center gap-3">
+          <span>Failed to load spareparts.</span>
+          <button class="hover:bg-slate-50 border border-slate-300" @click="refreshOperation()">
+            Retry
+          </button>
+        </div>
+        <div v-else-if="spareparts?.length <= 0" class="text-center">No sparepart found.</div>
+        <div v-else class="grid grid-cols-4 gap-3 min-h-0 overflow-y-auto">
           <SparepartCatalogCard
             v-for="item in spareparts"
             :key="item.id"
@@ -102,11 +197,11 @@ const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepa
         <hr class="my-3" />
         <div class="flex flex-col gap-1.5">
           <div class="flex justify-between text-sm text-slate-500">
-            <p>Total</p>
+            <p>Total Operations</p>
             <p>Rp. {{ cart.getOperationAmount.toLocaleString('id-ID') }}</p>
           </div>
           <div class="flex justify-between text-sm text-slate-500">
-            <p>Total</p>
+            <p>Total Spareparts</p>
             <p>Rp. {{ cart.getSparepartAmount.toLocaleString('id-ID') }}</p>
           </div>
           <div class="flex justify-between font-medium">
@@ -115,10 +210,36 @@ const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepa
           </div>
         </div>
         <hr class="my-3" />
-        <button class="shrink-0 justify-center text-slate-50 bg-blue-500 hover:bg-blue-600">
+        <button
+          :disabled="cart.items.length <= 0"
+          class="shrink-0 justify-center text-slate-50 bg-blue-500 hover:bg-blue-600"
+        >
           <span>Checkout</span>
         </button>
       </div>
     </div>
+
+    <UiDialog v-model="showForm">
+      <div class="flex flex-col p-4 bg-slate-50 border-border-slate-300 shadow rounded-md">
+        <div class="flex items-center justify-between gap-3">
+          <h6 class="font-medium text-xl">
+            <span class="capitalize">{{ formType }}</span> Form
+          </h6>
+          <button class="hover:bg-slate-200" @click="closeForm">
+            <span class="icon-[tabler--x]"></span>
+          </button>
+        </div>
+        <hr class="my-3" />
+        <OperationForm v-if="formType === 'operation'" v-model="operationForm" />
+        <SparepartForm v-else-if="formType === 'sparepart'" v-model="sparepartForm" />
+        <hr class="my-3" />
+        <div class="flex justify-end gap-3">
+          <button class="text-slate-700 border border-slate-300" @click="closeForm">Cancel</button>
+          <button class="text-slate-50 bg-blue-500 hover:bg-blue-600" @click="submitForm">
+            Submit
+          </button>
+        </div>
+      </div>
+    </UiDialog>
   </div>
 </template>
