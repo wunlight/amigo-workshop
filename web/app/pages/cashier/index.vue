@@ -28,7 +28,7 @@ const {
 const cart = useCartStore()
 
 const showForm = ref(false)
-const formType = ref<'operation' | 'sparepart' | null>(null)
+const formType = ref<'operation' | 'sparepart' | 'checkout' | 'receipt' | null>(null)
 
 const createOperationForm = (): OperationForm => ({
   name: '',
@@ -38,9 +38,19 @@ const createSparepartForm = (): SparepartForm => ({
   name: '',
   default_price: 0,
 })
+const createCheckoutForm = (): CheckoutForm => ({
+  notes: '',
+  paymentMethod: 'CASH',
+})
+const createReceiptForm = (): ReceiptForm => ({
+  phone: '',
+  checkoutResponse: null,
+})
 
 const operationForm = ref<OperationForm>(createOperationForm())
 const sparepartForm = ref<SparepartForm>(createSparepartForm())
+const checkoutForm = ref<CheckoutForm>(createCheckoutForm())
+const receiptForm = ref<ReceiptForm>(createReceiptForm())
 
 const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepart') => {
   const cartLine: CartLine = {
@@ -54,13 +64,21 @@ const addItemToCart = (data: Operation | Sparepart, type: 'operation' | 'sparepa
   cart.addItem(cartLine)
 }
 
-const openForm = (type: 'operation' | 'sparepart') => {
+const openForm = (type: 'operation' | 'sparepart' | 'checkout' | 'receipt') => {
   formType.value = type
 
-  if (type === 'operation') {
-    operationForm.value = createOperationForm()
-  } else {
-    sparepartForm.value = createSparepartForm()
+  switch (type) {
+    case 'operation':
+      operationForm.value = createOperationForm()
+      break
+    case 'sparepart':
+      sparepartForm.value = createSparepartForm()
+      break
+    case 'checkout':
+      checkoutForm.value = createCheckoutForm()
+      break
+    case 'receipt':
+      break
   }
 
   showForm.value = true
@@ -82,6 +100,7 @@ const submitForm = async () => {
 
         operations.value.push(createdOperation)
         addItemToCart(createdOperation, 'operation')
+        closeForm()
         break
       case 'sparepart':
         const createdSparepart = await $fetch('/api/v1/spareparts', {
@@ -91,14 +110,44 @@ const submitForm = async () => {
 
         spareparts.value.push(createdSparepart)
         addItemToCart(createdSparepart, 'sparepart')
+        closeForm()
+        break
+      case 'checkout':
+        const { paymentMethod, notes } = checkoutForm.value
+        const res = await cart.checkout(paymentMethod, notes)
+        receiptForm.value.checkoutResponse = res
+
+        closeForm()
+        openForm('receipt')
+        break
+      case 'receipt':
+        const receiptVal = receiptForm.value
+        const checkoutResponse = receiptVal.checkoutResponse
+        if (!checkoutResponse) return
+
+        const phone = receiptVal.phone.replace(/\D/g, '')
+        const normalizedPhone = phone.startsWith('0') ? `62${phone.slice(1)}` : phone
+        if (!normalizedPhone) {
+          throw new Error('Phone number is required')
+        }
+
+        const message = generateReceiptMsg(checkoutResponse)
+        const uri = `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(message)}`
+
+        window.open(uri, '_blank', 'noopener,noreferrer')
+
+        cart.completeCheckout()
+
+        receiptForm.value = createReceiptForm()
+        checkoutForm.value = createCheckoutForm()
+
+        closeForm()
         break
       default:
         return
     }
-
-    closeForm()
   } catch (e) {
-    console.error('failed to create item: ', e)
+    console.error(`failed to process ${formType.value}: `, e)
   }
 }
 </script>
@@ -213,6 +262,7 @@ const submitForm = async () => {
         <button
           :disabled="cart.items.length <= 0"
           class="shrink-0 justify-center text-slate-50 bg-blue-500 hover:bg-blue-600"
+          @click="openForm('checkout')"
         >
           <span>Checkout</span>
         </button>
@@ -232,6 +282,8 @@ const submitForm = async () => {
         <hr class="my-3" />
         <OperationForm v-if="formType === 'operation'" v-model="operationForm" />
         <SparepartForm v-else-if="formType === 'sparepart'" v-model="sparepartForm" />
+        <CheckoutForm v-else-if="formType === 'checkout'" v-model="checkoutForm" />
+        <CheckoutReceiptForm v-else-if="formType === 'receipt'" v-model="receiptForm" />
         <hr class="my-3" />
         <div class="flex justify-end gap-3">
           <button class="text-slate-700 border border-slate-300" @click="closeForm">Cancel</button>

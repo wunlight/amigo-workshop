@@ -1,12 +1,21 @@
 import { defineStore } from 'pinia'
 
+interface PendingCheckout {
+  payload: CheckoutPayload
+  createdAt: number
+}
+
 interface State {
   items: CartLine[]
+  pendingCheckout: PendingCheckout | null
 }
+
+const CHECKOUT_STORAGE_KEY = 'pending-checkout'
 
 export const useCartStore = defineStore('cart', {
   state: (): State => ({
     items: [],
+    pendingCheckout: null,
   }),
 
   getters: {
@@ -68,6 +77,73 @@ export const useCartStore = defineStore('cart', {
       const item = this.getItem(id)
       if (!item) return
       item.unitPrice = newPrice
+    },
+
+    async checkout(paymentMethod: PaymentMethod, notes: string): Promise<CheckoutResponse> {
+      if (!this.pendingCheckout) {
+        if (this.items.length <= 0) {
+          throw new Error('Cart is empty')
+        }
+
+        const payload: CheckoutPayload = {
+          idempotency_key: crypto.randomUUID(),
+          payment_method: paymentMethod,
+          notes,
+          spareparts: this.items
+            .filter((item) => item.type === 'sparepart')
+            .map((item) => ({
+              sparepart_id: item.refId,
+              name: item.name,
+              qty: item.qty,
+              unit_price: item.unitPrice,
+            })),
+          operations: this.items
+            .filter((item) => item.type === 'operation')
+            .map((item) => ({
+              operation_id: item.refId,
+              name: item.name,
+              qty: item.qty,
+              unit_price: item.unitPrice,
+            })),
+          created_by: '9ec21fd2-32a6-4029-91e7-0f7a3a144c11',
+        }
+
+        this.pendingCheckout = {
+          payload,
+          createdAt: Date.now(),
+        }
+
+        localStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(this.pendingCheckout))
+      }
+
+      return await $fetch<CheckoutResponse>('/api/v1/sales', {
+        method: 'POST',
+        body: this.pendingCheckout.payload,
+      })
+    },
+
+    restoreCheckout() {
+      const raw = localStorage.getItem(CHECKOUT_STORAGE_KEY)
+
+      if (!raw) return null
+
+      try {
+        const pending = JSON.parse(raw) as PendingCheckout
+
+        this.pendingCheckout = pending
+
+        return pending.payload
+      } catch {
+        localStorage.removeItem(CHECKOUT_STORAGE_KEY)
+        this.pendingCheckout = null
+        return null
+      }
+    },
+
+    completeCheckout() {
+      this.clearCart()
+      this.pendingCheckout = null
+      localStorage.removeItem(CHECKOUT_STORAGE_KEY)
     },
   },
 })
