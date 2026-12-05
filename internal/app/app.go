@@ -32,6 +32,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	router := buildRouter(
 		healthModule{},
 		catalogModule(db, logger),
+		saleModule(db, logger),
 	)
 
 	handler := httpserver.Chain(router,

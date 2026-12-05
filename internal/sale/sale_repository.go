@@ -38,9 +38,10 @@ func (r *PgSaleRepository) CreateCompleted(ctx context.Context, input Sale) (Sal
 			idempotency_key,
 			payment_method,
 			total_amount,
-			notes
+			notes,
+			created_by
 		)
-		VALUES ($1, $2, $3, $4)
+		VALUES ($1, $2, $3, $4, $5)
 		ON CONFLICT (idempotency_key) DO NOTHING
 		RETURNING id`
 	err = tx.QueryRowContext(
@@ -50,6 +51,7 @@ func (r *PgSaleRepository) CreateCompleted(ctx context.Context, input Sale) (Sal
 		input.PaymentMethod,
 		input.TotalAmount,
 		input.Notes,
+		input.CreatedBy,
 	).Scan(&saleID)
 
 	if errors.Is(err, sql.ErrNoRows) {

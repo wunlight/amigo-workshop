@@ -53,11 +53,17 @@ func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
 	decoder.DisallowUnknownFields()
 
 	if err := decoder.Decode(&req); err != nil {
+		h.logger.Error("failed to decode checkout request",
+			slog.Any("error", err),
+		)
 		writeError(w, http.StatusBadRequest, "Invalid request payload")
 		return
 	}
 
 	if err := decoder.Decode(&struct{}{}); err != io.EOF {
+		h.logger.Error("failed to decode checkout request",
+			slog.Any("error", err),
+		)
 		writeError(w, http.StatusBadRequest, "Invalid request payload")
 		return
 	}
@@ -103,6 +109,9 @@ func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
 
 	result, err := h.sales.Checkout(ctx, input, createdBy)
 	if err != nil {
+		h.logger.Error("failed to process checkout",
+			slog.Any("error", err),
+		)
 		handleCheckoutError(w, err)
 		return
 	}
