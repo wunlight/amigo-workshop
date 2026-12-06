@@ -114,7 +114,10 @@ const submitForm = async () => {
         break
       case 'checkout':
         const { paymentMethod, notes } = checkoutForm.value
-        const res = await cart.checkout(paymentMethod, notes)
+        const res = await cart.checkout(paymentMethod, notes).then((res) => {
+          cart.completeCheckout()
+          return res
+        })
         receiptForm.value.checkoutResponse = res
 
         closeForm()
@@ -150,6 +153,10 @@ const submitForm = async () => {
     console.error(`failed to process ${formType.value}: `, e)
   }
 }
+
+onMounted(() => {
+  cart.restoreCart()
+})
 </script>
 
 <template>

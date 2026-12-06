@@ -10,6 +10,7 @@ interface State {
   pendingCheckout: PendingCheckout | null
 }
 
+const CART_STORAGE_KEY = 'cart'
 const CHECKOUT_STORAGE_KEY = 'pending-checkout'
 
 export const useCartStore = defineStore('cart', {
@@ -44,6 +45,7 @@ export const useCartStore = defineStore('cart', {
         return
       }
       this.items.push(data)
+      this.persistCart()
     },
 
     removeItem(id: string) {
@@ -51,11 +53,28 @@ export const useCartStore = defineStore('cart', {
       if (idx > -1) {
         this.items.splice(idx, 1)
       }
-      if (this.items.length <= 0) this.clearCart()
+      this.persistCart()
     },
 
     clearCart() {
       this.items = []
+      localStorage.removeItem(CART_STORAGE_KEY)
+    },
+
+    persistCart() {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(this.items))
+    },
+
+    restoreCart() {
+      const raw = localStorage.getItem(CART_STORAGE_KEY)
+      if (!raw) return
+
+      try {
+        this.items = JSON.parse(raw) as CartLine[]
+      } catch {
+        localStorage.removeItem(CART_STORAGE_KEY)
+        this.items = []
+      }
     },
 
     incQty(id: string) {
@@ -63,6 +82,7 @@ export const useCartStore = defineStore('cart', {
       if (!item) return
 
       item.qty++
+      this.persistCart()
     },
 
     decQty(id: string) {
@@ -71,12 +91,15 @@ export const useCartStore = defineStore('cart', {
 
       if (item.qty > 1) item.qty--
       else this.removeItem(id)
+      this.persistCart()
     },
 
     updatePrice(id: string, newPrice: number) {
       const item = this.getItem(id)
       if (!item) return
+
       item.unitPrice = newPrice
+      this.persistCart()
     },
 
     async checkout(paymentMethod: PaymentMethod, notes: string): Promise<CheckoutResponse> {
@@ -124,14 +147,11 @@ export const useCartStore = defineStore('cart', {
 
     restoreCheckout() {
       const raw = localStorage.getItem(CHECKOUT_STORAGE_KEY)
-
       if (!raw) return null
 
       try {
         const pending = JSON.parse(raw) as PendingCheckout
-
         this.pendingCheckout = pending
-
         return pending.payload
       } catch {
         localStorage.removeItem(CHECKOUT_STORAGE_KEY)
