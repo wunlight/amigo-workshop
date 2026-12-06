@@ -10,10 +10,7 @@ export default defineEventHandler((event) => {
     hasAccessToken: Boolean(getCookie(event, 'access_token')),
   })
 
-  const target = new URL(
-    url.pathname + url.search,
-    config.apiBase,
-  )
+  const target = new URL(url.pathname + url.search, config.apiBase)
 
   return proxyRequest(event, target.toString())
 })

@@ -2,7 +2,7 @@
 import type { Operation, OperationForm } from '~/types/operation.type'
 
 definePageMeta({
-  middleware: ['auth']
+  middleware: ['auth'],
 })
 
 const {

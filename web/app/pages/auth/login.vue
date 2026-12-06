@@ -4,7 +4,7 @@ const authStore = useAuthStore()
 const createLoginForm = (): LoginForm => {
   return {
     username: '',
-    password: ''
+    password: '',
   }
 }
 
@@ -32,14 +32,27 @@ const handleLogin = async () => {
     <div class="flex flex-col gap-3 p-4.5 bg-slate-50 border border-slate-300 rounded-md">
       <div class="flex flex-col gap-1">
         <label for="username" class="text-sm text-slate-500">Username</label>
-        <input v-model="form.username" type="text" placeholder="Enter your username" id="username" />
+        <input
+          v-model="form.username"
+          type="text"
+          placeholder="Enter your username"
+          id="username"
+        />
       </div>
       <div class="flex flex-col gap-1">
         <label for="password" class="text-sm text-slate-500">Password</label>
-        <input v-model="form.password" :type="showPassword ? 'text' : 'password'" placeholder="Enter your password" id="password" />
+        <input
+          v-model="form.password"
+          :type="showPassword ? 'text' : 'password'"
+          placeholder="Enter your password"
+          id="password"
+        />
       </div>
       <div class="h-3"></div>
-      <button class="justify-center text-slate-50 bg-blue-500 hover:bg-blue-600" @click="handleLogin">
+      <button
+        class="justify-center text-slate-50 bg-blue-500 hover:bg-blue-600"
+        @click="handleLogin"
+      >
         <span>Login</span>
       </button>
     </div>

@@ -11,8 +11,8 @@ export default defineNuxtRouteMiddleware(async () => {
 
   try {
     const res = await useRequestFetch()<MeResponse>('/api/v1/auth/me', {
-      method: "GET",
-      credentials: "include",
+      method: 'GET',
+      credentials: 'include',
     })
     authStore.setState(res.id, res.username)
   } catch (e) {

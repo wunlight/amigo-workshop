@@ -2,7 +2,7 @@
 import type { Sparepart, SparepartForm } from '~/types/sparepart.type'
 
 definePageMeta({
-  middleware: ['auth']
+  middleware: ['auth'],
 })
 
 const {

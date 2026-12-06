@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useToastStore, type ToastSeverity } from '~/stores/toast.store';
+import { useToastStore, type ToastSeverity } from '~/stores/toast.store'
 
 const toast = useToastStore()
 
@@ -19,7 +19,9 @@ const severityIcons: Record<ToastSeverity, string> = {
 </script>
 
 <template>
-  <div class="fixed top-4 right-4 z-100 flex flex-col gap-3 w-90 max-w-[calc(100vw-2rem)] pointer-events-none">
+  <div
+    class="fixed top-4 right-4 z-100 flex flex-col gap-3 w-90 max-w-[calc(100vw-2rem)] pointer-events-none"
+  >
     <TransitionGroup name="toast">
       <div
         v-for="item in toast.messages"
@@ -27,10 +29,7 @@ const severityIcons: Record<ToastSeverity, string> = {
         class="flex items-start gap-3 p-3 bg-white border border-slate-200 border-l-4 rounded-md shadow-lg pointer-events-auto"
         :class="severityClasses[item.severity]"
       >
-        <span
-          class="text-xl shrink-0"
-          :class="severityIcons[item.severity]"
-        />
+        <span class="text-xl shrink-0" :class="severityIcons[item.severity]" />
 
         <div class="flex-1 min-w-0">
           <p class="font-medium text-sm text-slate-800">
@@ -42,10 +41,7 @@ const severityIcons: Record<ToastSeverity, string> = {
           </p>
         </div>
 
-        <button
-          class="shrink-0 text-slate-400 hover:text-slate-700"
-          @click="toast.remove(item.id)"
-        >
+        <button class="shrink-0 text-slate-400 hover:text-slate-700" @click="toast.remove(item.id)">
           <span class="icon-[tabler--x]" />
         </button>
       </div>
