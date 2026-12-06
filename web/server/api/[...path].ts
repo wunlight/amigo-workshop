@@ -1,8 +1,19 @@
-export default defineEventHandler((e) => {
+export default defineEventHandler((event) => {
   const config = useRuntimeConfig()
-  const url = getRequestURL(e)
+  const url = getRequestURL(event)
 
-  const target = new URL(url.pathname + url.search, config.apiBase)
+  const cookie = getRequestHeader(event, 'cookie')
 
-  return proxyRequest(e, target.toString())
+  console.log('[Proxy]', {
+    path: url.pathname,
+    hasCookie: Boolean(cookie),
+    hasAccessToken: Boolean(getCookie(event, 'access_token')),
+  })
+
+  const target = new URL(
+    url.pathname + url.search,
+    config.apiBase,
+  )
+
+  return proxyRequest(event, target.toString())
 })

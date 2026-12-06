@@ -17,7 +17,7 @@ type PgUserRepository struct {
 	db *sql.DB
 }
 
-func NewUserRepo(db *sql.DB) *PgUserRepository {
+func NewUserRepository(db *sql.DB) *PgUserRepository {
 	return &PgUserRepository{db: db}
 }
 

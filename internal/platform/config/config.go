@@ -11,6 +11,7 @@ import (
 type Config struct {
 	Env             string
 	Port            string
+	JwtSecret       string
 	ShutdownTimeout time.Duration
 	Database        DBConfig
 }
@@ -28,6 +29,7 @@ func Load() Config {
 	return Config{
 		Env:             getEnv("APP_ENV", "development"),
 		Port:            getEnv("PORT", "8080"),
+		JwtSecret:       getEnv("JWT_SECRET", ""),
 		ShutdownTimeout: 10 * time.Second,
 		Database: DBConfig{
 			Host:     getEnv("DB_HOST", "localhost"),

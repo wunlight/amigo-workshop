@@ -196,13 +196,18 @@ onMounted(() => {
         <div></div>
         <div class="flex items-center justify-between">
           <h6 class="font-medium text-2xl">Spareparts</h6>
-          <button
+          <div class="flex gap-3">
+            <button class="h-8! text-slate-700 border border-slate-300" @click="navigateTo('/spareparts')">
+              <span>View Spareparts</span>
+            </button>
+            <button
             class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
             @click="openForm('sparepart')"
-          >
+            >
             <span class="icon-[tabler--plus]"></span>
             <span>Add New Sparepart</span>
           </button>
+        </div>
         </div>
         <hr />
         <div v-if="sparepartPending" class="text-center">Loading...</div>

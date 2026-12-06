@@ -3,7 +3,7 @@ package iam
 import (
 	"context"
 
-	"golang.org/x/crypto/bcrypt"
+	"github.com/alexedwards/argon2id"
 )
 
 type AuthService struct {
@@ -20,8 +20,12 @@ func (s *AuthService) Login(ctx context.Context, input LoginRequest) (LoginRespo
 		return LoginResponse{}, ErrInvalidCredentials
 	}
 
-	err = bcrypt.CompareHashAndPassword([]byte(user.PasswordHash), []byte(input.Password))
+	match, err := argon2id.ComparePasswordAndHash(input.Password, user.PasswordHash)
 	if err != nil {
+		return LoginResponse{}, ErrInvalidCredentials
+	}
+
+	if !match {
 		return LoginResponse{}, ErrInvalidCredentials
 	}
 

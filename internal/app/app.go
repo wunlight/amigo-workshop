@@ -33,6 +33,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 		healthModule{},
 		catalogModule(db, logger),
 		saleModule(db, logger),
+		iamModule(db, logger, cfg.JwtSecret),
 	)
 
 	handler := httpserver.Chain(router,
