@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { Operation, OperationForm } from '~/types/operation.type'
 
+definePageMeta({
+  middleware: ['auth']
+})
+
 const {
   data: operations,
   pending,

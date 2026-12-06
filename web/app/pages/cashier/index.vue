@@ -3,6 +3,7 @@ import { useCartStore } from '~/stores/cart.store'
 
 definePageMeta({
   alias: ['/'],
+  middleware: ['auth'],
 })
 
 const {
@@ -207,7 +208,7 @@ onMounted(() => {
         <div v-if="sparepartPending" class="text-center">Loading...</div>
         <div v-else-if="sparepartError" class="flex flex-col items-center gap-3">
           <span>Failed to load spareparts.</span>
-          <button class="hover:bg-slate-50 border border-slate-300" @click="refreshOperation()">
+          <button class="hover:bg-slate-50 border border-slate-300" @click="refreshSparepart()">
             Retry
           </button>
         </div>

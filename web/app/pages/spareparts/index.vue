@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { Sparepart, SparepartForm } from '~/types/sparepart.type'
 
+definePageMeta({
+  middleware: ['auth']
+})
+
 const {
   data: spareparts,
   pending,
