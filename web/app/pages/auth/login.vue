@@ -1,4 +1,8 @@
 <script setup lang="ts">
+definePageMeta({
+  layout: "auth"
+})
+
 const authStore = useAuthStore()
 
 const createLoginForm = (): LoginForm => {
@@ -28,7 +32,7 @@ const handleLogin = async () => {
 </script>
 
 <template>
-  <div class="grid place-content-center h-svh">
+  <div class="grid place-content-center h-full">
     <div class="flex flex-col gap-3 p-4.5 bg-slate-50 border border-slate-300 rounded-md">
       <div class="flex flex-col gap-1">
         <label for="username" class="text-sm text-slate-500">Username</label>

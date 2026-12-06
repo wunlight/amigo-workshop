@@ -81,7 +81,7 @@ const submitForm = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col mx-auto py-6 max-w-7xl">
+  <div class="flex flex-col mx-auto py-6 w-full max-w-7xl">
     <div class="flex items-center justify-between">
       <h6 class="font-medium text-2xl">Spareparts</h6>
       <div class="flex gap-3">

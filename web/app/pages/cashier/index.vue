@@ -161,18 +161,12 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="grid grid-cols-4 h-svh overflow-hidden">
+  <div class="grid grid-cols-4 h-full">
     <div class="col-span-3 min-h-0">
       <div class="flex flex-col gap-3 p-3 min-h-0 h-full">
         <div class="flex items-center justify-between">
           <h6 class="font-medium text-2xl">Operations</h6>
           <div class="flex gap-3">
-            <button
-              class="h-8! text-slate-700 border border-slate-300"
-              @click="navigateTo('/operations')"
-            >
-              <span>View Operations</span>
-            </button>
             <button
               class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
               @click="openForm('operation')"
@@ -205,12 +199,6 @@ onMounted(() => {
         <div class="flex items-center justify-between">
           <h6 class="font-medium text-2xl">Spareparts</h6>
           <div class="flex gap-3">
-            <button
-              class="h-8! text-slate-700 border border-slate-300"
-              @click="navigateTo('/spareparts')"
-            >
-              <span>View Spareparts</span>
-            </button>
             <button
               class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
               @click="openForm('sparepart')"
