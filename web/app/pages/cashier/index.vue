@@ -264,6 +264,7 @@ onMounted(() => {
             @remove-item="cart.removeItem"
             @inc-qty="cart.incQty"
             @dec-qty="cart.decQty"
+            @update-price="cart.updatePrice"
           />
         </div>
         <hr class="my-3" />

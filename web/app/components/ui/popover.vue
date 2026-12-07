@@ -1,4 +1,9 @@
 <script setup lang="ts">
+const emit = defineEmits<{
+  'open': []
+  'close': []
+}>()
+
 const isOpen = ref(false)
 
 const triggerRef = ref<HTMLElement | null>(null)
@@ -57,6 +62,14 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handlePositionChange, true)
 })
 
+watch(isOpen, (newVal) => {
+  if (newVal) {
+    emit('open')
+  } else {
+    emit('close')
+  }
+})
+
 const popoverStyle = computed(() => ({
   position: 'fixed' as const,
   top: `${position.value.top}px`,
@@ -72,7 +85,7 @@ const popoverStyle = computed(() => ({
 
     <Teleport to="body">
       <div v-if="isOpen" ref="popoverRef" class="popover" :style="popoverStyle">
-        <slot />
+        <slot :close="() => isOpen = false" />
       </div>
     </Teleport>
   </div>
