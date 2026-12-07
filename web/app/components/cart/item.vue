@@ -26,12 +26,20 @@ const handleUpdatePrice = (close: () => void) => {
       <h6 class="line-clamp-1 font-medium">{{ data.name }}</h6>
       <UiPopover @open="newPrice = data.unitPrice">
         <template #trigger="{ toggle }">
-          <p class="text-sm text-slate-500 cursor-pointer" @click="toggle">Rp. {{ data.unitPrice.toLocaleString('id-ID') }}</p>
+          <p class="text-sm text-slate-500 cursor-pointer" @click="toggle">
+            Rp. {{ data.unitPrice.toLocaleString('id-ID') }}
+          </p>
         </template>
 
         <template #default="{ close }">
           <div class="p-1.5 bg-white border border-slate-300 rounded-md">
-            <input v-model.number="newPrice" min="0" type="number" class="w-48" @keydown.enter="handleUpdatePrice(close)" />
+            <input
+              v-model.number="newPrice"
+              min="0"
+              type="number"
+              class="w-48"
+              @keydown.enter="handleUpdatePrice(close)"
+            />
           </div>
         </template>
       </UiPopover>

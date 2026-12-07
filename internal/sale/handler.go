@@ -6,19 +6,23 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+
+	"github.com/wunlight/amigo/internal/sale/dashboard"
 )
 
 type Handler struct {
-	sales  *SaleService
-	logger *slog.Logger
+	sales     *SaleService
+	dashboard *dashboard.Handler
+	logger    *slog.Logger
 }
 
-func NewHandler(sales *SaleService, logger *slog.Logger) *Handler {
-	return &Handler{sales: sales, logger: logger}
+func NewHandler(sales *SaleService, dashboard *dashboard.Handler, logger *slog.Logger) *Handler {
+	return &Handler{sales: sales, dashboard: dashboard, logger: logger}
 }
 
 func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /sales", h.Checkout)
+	h.dashboard.RegisterRoutes(mux)
 }
 
 type sparepartItemPayload struct {

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
-  layout: "auth"
+  layout: 'auth',
 })
 
 const authStore = useAuthStore()
@@ -19,20 +19,22 @@ const showPassword = ref(false)
 const handleLogin = async () => {
   const formValue = form.value
   if (!formValue.username || !formValue.password) {
-    toast.error("Invalid credentials!", "Make sure your username and password are correct.")
+    toast.error('Invalid credentials!', 'Make sure your username and password are correct.')
     return
   }
-  
+
   await $fetch<LoginResponse>('/api/v1/auth/login', {
     method: 'POST',
     body: formValue,
-  }).then((res) => {
-    authStore.setState(res.id, res.username)
-    toast.success("Welcome back!", `Good to see you, ${res.username}.`)
-    navigateTo('/', { replace: true })
-  }).catch(() => {
-    toast.error("Invalid credentials!", "Make sure your username and password are correct.")
   })
+    .then((res) => {
+      authStore.setState(res.id, res.username)
+      toast.success('Welcome back!', `Good to see you, ${res.username}.`)
+      navigateTo('/', { replace: true })
+    })
+    .catch(() => {
+      toast.error('Invalid credentials!', 'Make sure your username and password are correct.')
+    })
 }
 </script>
 

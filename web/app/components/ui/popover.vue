@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const emit = defineEmits<{
-  'open': []
-  'close': []
+  open: []
+  close: []
 }>()
 
 const isOpen = ref(false)
@@ -85,7 +85,7 @@ const popoverStyle = computed(() => ({
 
     <Teleport to="body">
       <div v-if="isOpen" ref="popoverRef" class="popover" :style="popoverStyle">
-        <slot :close="() => isOpen = false" />
+        <slot :close="() => (isOpen = false)" />
       </div>
     </Teleport>
   </div>

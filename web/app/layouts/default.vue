@@ -8,7 +8,7 @@ const handleLogout = async () => {
     credentials: 'include',
   }).finally(() => {
     authStore.clearState()
-    toast.info("Logged out!", "Goodbye")
+    toast.info('Logged out!', 'Goodbye')
     navigateTo('/auth/login')
   })
 }
@@ -16,26 +16,47 @@ const handleLogout = async () => {
 
 <template>
   <div class="flex flex-col h-svh overflow-hidden">
-    <div class="flex items-center justify-between px-4.5 py-1 bg-slate-100 border-b border-slate-300">
+    <div
+      class="flex items-center justify-between px-4.5 py-1 bg-slate-100 border-b border-slate-300"
+    >
       <nav>
         <ul class="flex">
           <li>
+            <NuxtLink to="/dashboard" v-slot="{ isExactActive }">
+              <button
+                class="hover:underline hover:text-blue-500"
+                :class="{ 'text-blue-500': isExactActive }"
+              >
+                Dashboard
+              </button>
+            </NuxtLink>
+          </li>
+          <li>
             <NuxtLink to="/" v-slot="{ isExactActive }">
-              <button class="hover:underline hover:text-blue-500" :class="{'text-blue-500': isExactActive}">
+              <button
+                class="hover:underline hover:text-blue-500"
+                :class="{ 'text-blue-500': isExactActive }"
+              >
                 Cashier
               </button>
             </NuxtLink>
           </li>
           <li>
             <NuxtLink to="/operations" v-slot="{ isExactActive }">
-              <button class="hover:underline hover:text-blue-500" :class="{'text-blue-500': isExactActive}">
+              <button
+                class="hover:underline hover:text-blue-500"
+                :class="{ 'text-blue-500': isExactActive }"
+              >
                 Operations
               </button>
             </NuxtLink>
           </li>
           <li>
             <NuxtLink to="/spareparts" v-slot="{ isExactActive }">
-              <button class="hover:underline hover:text-blue-500" :class="{'text-blue-500': isExactActive}">
+              <button
+                class="hover:underline hover:text-blue-500"
+                :class="{ 'text-blue-500': isExactActive }"
+              >
                 Spareparts
               </button>
             </NuxtLink>

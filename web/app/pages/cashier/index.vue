@@ -116,14 +116,17 @@ const submitForm = async () => {
         break
       case 'checkout':
         const { paymentMethod, notes } = checkoutForm.value
-        const checkoutRes = await cart.checkout(paymentMethod, notes).then((res) => {
-          cart.completeCheckout()
-          toast.success("Checked out!", `Total amount: ${res.total_amount}`)
-          return res
-        }).catch((e) => {
-          console.error(e)
-          toast.error("Unable to checkout!", `Error: ${e}`)
-        })
+        const checkoutRes = await cart
+          .checkout(paymentMethod, notes)
+          .then((res) => {
+            cart.completeCheckout()
+            toast.success('Checked out!', `Total amount: ${res.total_amount}`)
+            return res
+          })
+          .catch((e) => {
+            console.error(e)
+            toast.error('Unable to checkout!', `Error: ${e}`)
+          })
 
         if (!checkoutRes) {
           closeForm()
