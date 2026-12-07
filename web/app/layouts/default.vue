@@ -1,12 +1,14 @@
 <script setup lang="ts">
 const authStore = useAuthStore()
+const toast = useToast()
 
 const handleLogout = async () => {
   await $fetch('/api/v1/auth/logout', {
     method: 'POST',
     credentials: 'include',
-  }).then(() => {
+  }).finally(() => {
     authStore.clearState()
+    toast.info("Logged out!", "Goodbye")
     navigateTo('/auth/login')
   })
 }

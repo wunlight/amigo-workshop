@@ -27,6 +27,7 @@ const {
 })
 
 const cart = useCartStore()
+const toast = useToast()
 
 const showForm = ref(false)
 const formType = ref<'operation' | 'sparepart' | 'checkout' | 'receipt' | null>(null)
@@ -115,11 +116,21 @@ const submitForm = async () => {
         break
       case 'checkout':
         const { paymentMethod, notes } = checkoutForm.value
-        const res = await cart.checkout(paymentMethod, notes).then((res) => {
+        const checkoutRes = await cart.checkout(paymentMethod, notes).then((res) => {
           cart.completeCheckout()
+          toast.success("Checked out!", `Total amount: ${res.total_amount}`)
           return res
+        }).catch((e) => {
+          console.error(e)
+          toast.error("Unable to checkout!", `Error: ${e}`)
         })
-        receiptForm.value.checkoutResponse = res
+
+        if (!checkoutRes) {
+          closeForm()
+          return
+        }
+
+        receiptForm.value.checkoutResponse = checkoutRes
 
         closeForm()
         openForm('receipt')

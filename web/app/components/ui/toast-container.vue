@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useToastStore, type ToastSeverity } from '~/stores/toast.store'
+import { useToastStore, type ToastSeverity } from '~/stores/toast.store';
 
 const toast = useToastStore()
 
 const severityClasses: Record<ToastSeverity, string> = {
-  success: 'border-green-500 text-green-700',
-  info: 'border-blue-500 text-blue-700',
-  warn: 'border-yellow-500 text-yellow-700',
-  error: 'border-red-500 text-red-700',
+  success: 'bg-green-50 border-green-500 text-green-700',
+  info: 'bg-blue-50 border-blue-500 text-blue-700',
+  warn: 'bg-amber-50 border-yellow-500 text-yellow-700',
+  error: 'bg-red-50 border-red-500 text-red-700',
 }
 
 const severityIcons: Record<ToastSeverity, string> = {
@@ -26,17 +26,17 @@ const severityIcons: Record<ToastSeverity, string> = {
       <div
         v-for="item in toast.messages"
         :key="item.id"
-        class="flex items-start gap-3 p-3 bg-white border border-slate-200 border-l-4 rounded-md shadow-lg pointer-events-auto"
+        class="flex items-start gap-3 p-3 border border-slate-200 border-l-4 rounded-md shadow-lg pointer-events-auto"
         :class="severityClasses[item.severity]"
       >
         <span class="text-xl shrink-0" :class="severityIcons[item.severity]" />
 
         <div class="flex-1 min-w-0">
-          <p class="font-medium text-sm text-slate-800">
+          <p class="font-medium text-sm text-slate-950">
             {{ item.summary }}
           </p>
 
-          <p v-if="item.detail" class="text-sm text-slate-500 mt-1">
+          <p v-if="item.detail" class="text-sm text-slate-700 mt-1">
             {{ item.detail }}
           </p>
         </div>
