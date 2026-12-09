@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useToastStore, type ToastSeverity } from '~/stores/toast.store'
+import { useToastStore, type ToastSeverity } from '~/stores/toast.store';
 
 const toast = useToastStore()
 
@@ -20,7 +20,7 @@ const severityIcons: Record<ToastSeverity, string> = {
 
 <template>
   <div
-    class="fixed top-4 right-4 z-100 flex flex-col gap-3 w-90 max-w-[calc(100vw-2rem)] pointer-events-none"
+    class="fixed top-4 right-4 z-9999 flex flex-col gap-3 w-90 max-w-[calc(100vw-2rem)] pointer-events-none"
   >
     <TransitionGroup name="toast">
       <div

@@ -1,4 +1,4 @@
-export type PaymentMethod = 'CASH' | 'TRANSFER'
+export type PaymentMethod = 'CASH' | 'TRANSFER' | 'QRIS'
 
 export interface CheckoutForm {
   paymentMethod: PaymentMethod

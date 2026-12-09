@@ -1,6 +1,42 @@
+
 export interface SalesSummary {
   total_revenue: number
   total_transactions: number
   average_transactions: number
   total_items_sold: number
+}
+
+export interface SalesOverview {
+  period: string
+  total_revenue: number
+  transactions: number
+}
+
+export interface PaymentMethodSummary {
+  payment_method: PaymentMethod
+  transactions: number
+  total_revenue: number
+}
+
+export interface RecentTransaction {
+  id: string
+  sold_at: string
+  payment_method: PaymentMethod
+  total_amount: number
+}
+
+export interface TopSellingItem {
+  item_id: string
+  name: string
+  total_qty: number
+  total_revenue: number
+}
+
+export interface DashboardResponse {
+  summary: SalesSummary
+  sales_overview: SalesOverview[]
+  payment_methods: PaymentMethodSummary[]
+  recent_transactions: RecentTransaction[]
+  top_operations: TopSellingItem[]
+  top_spareparts: TopSellingItem[]
 }

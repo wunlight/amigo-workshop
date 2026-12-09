@@ -88,10 +88,10 @@ func (r *repository) GetSalesOverview(ctx context.Context, start time.Time, end 
 	const q = `
 		WITH buckets AS (
 			SELECT generate_series(
-				date_trunc($3, $1, 'Asia/Jakarta'),
+				date_trunc($3, $1::timestamptz, 'Asia/Jakarta'),
 				date_trunc(
 					$3,
-					$2 - INTERVAL '1 microsecond',
+					$2::timestamptz - INTERVAL '1 microsecond',
 					'Asia/Jakarta'
 				),
 				CASE
