@@ -25,6 +25,12 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /spareparts/deactivate", h.Deactivate)
 }
 
+func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+	h.RegisterRoutes(mux)
+	mux.ServeHTTP(w, r)
+}
+
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 	var req SparepartPayload
 	if err := json.Decode(w, r, &req); err != nil {

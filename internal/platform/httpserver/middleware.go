@@ -1,11 +1,17 @@
 package httpserver
 
 import (
+	"context"
 	"log/slog"
 	"net/http"
 	"slices"
 	"time"
+
+	"github.com/wunlight/amigo/internal/iam/token"
+	"github.com/wunlight/amigo/internal/shared/json"
 )
+
+const userIDKey = "user_id"
 
 type Middleware func(http.Handler) http.Handler
 
@@ -56,6 +62,27 @@ func Recover(logger *slog.Logger) Middleware {
 				}
 			}()
 			next.ServeHTTP(w, r)
+		})
+	}
+}
+
+func Auth(tokenSvc *token.Service, logger *slog.Logger) Middleware {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			cookie, err := r.Cookie("access_token")
+			if err != nil {
+				json.WriteError(w, http.StatusUnauthorized, "unauthorized")
+				return
+			}
+
+			claims, err := tokenSvc.Validate(cookie.Value)
+			if err != nil {
+				json.WriteError(w, http.StatusUnauthorized, "unauthorized")
+				return
+			}
+
+			ctx := context.WithValue(r.Context(), userIDKey, claims.UserID)
+			next.ServeHTTP(w, r.WithContext(ctx))
 		})
 	}
 }

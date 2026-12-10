@@ -7,21 +7,15 @@ import (
 	"github.com/wunlight/amigo/internal/iam/user"
 )
 
-type User struct {
-	ID           string
-	Username     string
-	PasswordHash string
-}
-
-type AuthService struct {
+type Service struct {
 	userRepo user.Repository
 }
 
-func NewAuthService(userRepo user.Repository) *AuthService {
-	return &AuthService{userRepo: userRepo}
+func NewService(userRepo user.Repository) *Service {
+	return &Service{userRepo: userRepo}
 }
 
-func (s *AuthService) Login(ctx context.Context, input LoginRequest) (UserResponse, error) {
+func (s *Service) Login(ctx context.Context, input LoginRequest) (UserResponse, error) {
 	user, err := s.userRepo.GetByUsername(ctx, input.Username)
 	if err != nil {
 		return UserResponse{}, ErrInvalidCredentials

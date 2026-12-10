@@ -22,6 +22,12 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /sales/{id}", h.GetByID)
 }
 
+func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	mux := http.NewServeMux()
+	h.RegisterRoutes(mux)
+	mux.ServeHTTP(w, r)
+}
+
 func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
 	var req OrderPayload
 	if err := json.Decode(w, r, &req); err != nil {
@@ -29,13 +35,13 @@ func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	createdBy := r.Header.Get("X-User-ID")
-	if createdBy == "" {
-		json.WriteError(w, http.StatusBadRequest, "missing user id")
+	createdBy := r.Context().Value("user_id")
+	if createdBy == nil {
+		json.WriteError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 
-	resp, err := h.svc.Checkout(r.Context(), req, createdBy)
+	resp, err := h.svc.Checkout(r.Context(), req, createdBy.(string))
 	if err != nil {
 		h.handleError(w, r, err)
 		return

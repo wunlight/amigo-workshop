@@ -1,7 +1,5 @@
 package auth
 
-import "github.com/golang-jwt/jwt/v5"
-
 type LoginRequest struct {
 	Username string `json:"username"`
 	Password string `json:"password"`
@@ -10,10 +8,4 @@ type LoginRequest struct {
 type UserResponse struct {
 	ID       string `json:"id"`
 	Username string `json:"username"`
-}
-
-type AccessTokenClaims struct {
-	UserID   string `json:"user_id"`
-	Username string `json:"username"`
-	jwt.RegisteredClaims
 }

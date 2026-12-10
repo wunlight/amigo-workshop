@@ -5,16 +5,17 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/wunlight/amigo/internal/iam/token"
 	"github.com/wunlight/amigo/internal/shared/json"
 )
 
 type Handler struct {
-	auth   *AuthService
-	token  *TokenService
+	auth   *Service
+	token  *token.Service
 	logger *slog.Logger
 }
 
-func NewHandler(auth *AuthService, token *TokenService, logger *slog.Logger) *Handler {
+func NewHandler(auth *Service, token *token.Service, logger *slog.Logger) *Handler {
 	return &Handler{auth: auth, token: token, logger: logger}
 }
 
