@@ -28,6 +28,13 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
 	if err := json.Decode(w, r, &req); err != nil {
+		h.logger.Warn(
+			"failed to decode login request",
+			"err", err,
+			"method", r.Method,
+			"path", r.URL.Path,
+			"remote_addr", r.RemoteAddr,
+		)
 		json.WriteError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
