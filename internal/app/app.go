@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"net/http"
 
+	"github.com/wunlight/amigo/internal/catalog"
 	"github.com/wunlight/amigo/internal/iam"
 	"github.com/wunlight/amigo/internal/platform/config"
 	"github.com/wunlight/amigo/internal/platform/database"
@@ -60,7 +61,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 	router := buildRouter(
 		healthModule{},
 		iam.NewModule(db, logger, cfg.JwtSecret),
-		catalogModule(db, logger),
+		catalog.NewModule(db, logger),
 		saleModule(db, logger),
 	)
 
