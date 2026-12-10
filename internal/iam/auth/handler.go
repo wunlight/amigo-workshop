@@ -1,12 +1,11 @@
-package iam
+package auth
 
 import (
-	"encoding/json"
-	"errors"
-	"io"
 	"log/slog"
 	"net/http"
 	"time"
+
+	"github.com/wunlight/amigo/internal/shared/json"
 )
 
 type Handler struct {
@@ -27,8 +26,8 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
 
 func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 	var req LoginRequest
-	if err := decodeJSON(w, r, &req); err != nil {
-		writeError(w, http.StatusBadRequest, "invalid request body")
+	if err := json.Decode(w, r, &req); err != nil {
+		json.WriteError(w, http.StatusBadRequest, "invalid request body")
 		return
 	}
 
@@ -40,7 +39,7 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 
 	accessToken, err := h.token.Generate(user.ID, user.Username)
 	if err != nil {
-		writeError(w, http.StatusInternalServerError, "internal server error")
+		json.WriteError(w, http.StatusInternalServerError, "internal server error")
 		return
 	}
 
@@ -55,25 +54,25 @@ func (h *Handler) Login(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   24 * 60 * 60,
 	})
 
-	writeJSON(w, http.StatusOK, user)
+	json.WriteResponse(w, http.StatusOK, user)
 }
 
 func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("access_token")
 	if err != nil {
 		h.logger.Error("no access token", "error", err)
-		writeError(w, http.StatusUnauthorized, "unauthorized")
+		json.WriteError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 
 	claims, err := h.token.Validate(cookie.Value)
 	if err != nil {
 		h.logger.Error("failed token validation", "error", err)
-		writeError(w, http.StatusUnauthorized, "unauthorized")
+		json.WriteError(w, http.StatusUnauthorized, "unauthorized")
 		return
 	}
 
-	writeJSON(w, http.StatusOK, MeResponse{
+	json.WriteResponse(w, http.StatusOK, MeResponse{
 		ID:       claims.UserID,
 		Username: claims.Username,
 	})
@@ -90,47 +89,17 @@ func (h *Handler) Logout(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   -1,
 	})
 
-	writeJSON(w, http.StatusOK, map[string]string{
+	json.WriteResponse(w, http.StatusOK, map[string]string{
 		"message": "logged out",
 	})
 }
 
 func (h *Handler) handleError(w http.ResponseWriter, r *http.Request, err error) {
-	var ve *ValidationError
-
 	switch {
-	case errors.As(err, &ve):
-		writeError(w, http.StatusUnprocessableEntity, ve.Message)
-	case errors.Is(err, ErrNotFound):
-		writeError(w, http.StatusNotFound, "entity not found")
-	case errors.Is(err, ErrConflict):
-		writeError(w, http.StatusConflict, "entity with this name already exists")
+	case err == ErrInvalidCredentials:
+		json.WriteError(w, http.StatusUnauthorized, "invalid credentials")
 	default:
 		h.logger.Error("internal error", "err", err, "method", r.Method, "path", r.URL.Path)
-		writeError(w, http.StatusInternalServerError, "internal server error")
+		json.WriteError(w, http.StatusInternalServerError, "internal server error")
 	}
-}
-
-func decodeJSON(w http.ResponseWriter, r *http.Request, dst any) error {
-	r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-	dec := json.NewDecoder(r.Body)
-	dec.DisallowUnknownFields()
-
-	if err := dec.Decode(dst); err != nil {
-		return err
-	}
-	if err := dec.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-		return errors.New("body must contain a single JSON object")
-	}
-	return nil
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
-}
-
-func writeError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
 }

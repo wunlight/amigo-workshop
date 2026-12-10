@@ -1,16 +1,23 @@
-package iam
+package auth
 
 import (
 	"context"
 
 	"github.com/alexedwards/argon2id"
+	"github.com/wunlight/amigo/internal/iam/user"
 )
 
-type AuthService struct {
-	userRepo UserRepository
+type User struct {
+	ID           string
+	Username     string
+	PasswordHash string
 }
 
-func NewAuthService(userRepo UserRepository) *AuthService {
+type AuthService struct {
+	userRepo user.Repository
+}
+
+func NewAuthService(userRepo user.Repository) *AuthService {
 	return &AuthService{userRepo: userRepo}
 }
 

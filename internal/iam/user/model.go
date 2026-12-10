@@ -1,6 +1,6 @@
-package iam
+package user
 
-type User struct {
+type UserRecord struct {
 	ID           string
 	Username     string
 	PasswordHash string

@@ -16,6 +16,15 @@ type Config struct {
 	Database        DBConfig
 }
 
+func (c Config) IsProduction() bool { return c.Env == "production" }
+
+func (c Config) Validate() error {
+	if c.IsProduction() && c.Database.Password == "" {
+		return errors.New("DB_PASSWORD is required in production")
+	}
+	return nil
+}
+
 type DBConfig struct {
 	Host     string
 	Port     string
@@ -23,6 +32,20 @@ type DBConfig struct {
 	Password string
 	Name     string
 	SSLMode  string
+}
+
+func (d DBConfig) DSN() string {
+	u := url.URL{
+		Scheme: "postgres",
+		User:   url.UserPassword(d.User, d.Password),
+		Host:   net.JoinHostPort(d.Host, d.Port),
+		Path:   "/" + d.Name,
+	}
+	q := u.Query()
+	q.Set("sslmode", d.SSLMode)
+	u.RawQuery = q.Encode()
+
+	return u.String()
 }
 
 func Load() Config {
@@ -40,29 +63,6 @@ func Load() Config {
 			SSLMode:  getEnv("DB_SSLMODE", "disable"),
 		},
 	}
-}
-
-func (c Config) IsProduction() bool { return c.Env == "production" }
-
-func (c Config) Validate() error {
-	if c.IsProduction() && c.Database.Password == "" {
-		return errors.New("DB_PASSWORD is required in production")
-	}
-	return nil
-}
-
-func (d DBConfig) DSN() string {
-	u := url.URL{
-		Scheme: "postgres",
-		User:   url.UserPassword(d.User, d.Password),
-		Host:   net.JoinHostPort(d.Host, d.Port),
-		Path:   "/" + d.Name,
-	}
-	q := u.Query()
-	q.Set("sslmode", d.SSLMode)
-	u.RawQuery = q.Encode()
-
-	return u.String()
 }
 
 func getEnv(key, fallback string) string {

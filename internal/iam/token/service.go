@@ -1,4 +1,4 @@
-package iam
+package token
 
 import (
 	"errors"
@@ -7,15 +7,15 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 )
 
-type TokenService struct {
+type Service struct {
 	secret []byte
 }
 
-func NewTokenService(secret string) *TokenService {
-	return &TokenService{secret: []byte(secret)}
+func NewService(secret string) *Service {
+	return &Service{secret: []byte(secret)}
 }
 
-func (s *TokenService) Generate(userID string, username string) (string, error) {
+func (s *Service) Generate(userID string, username string) (string, error) {
 	now := time.Now()
 
 	claims := AccessTokenClaims{
@@ -33,7 +33,7 @@ func (s *TokenService) Generate(userID string, username string) (string, error) 
 	return token.SignedString(s.secret)
 }
 
-func (s *TokenService) Validate(tokenString string) (*AccessTokenClaims, error) {
+func (s *Service) Validate(tokenString string) (*AccessTokenClaims, error) {
 	claims := &AccessTokenClaims{}
 
 	token, err := jwt.ParseWithClaims(

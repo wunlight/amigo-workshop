@@ -20,7 +20,7 @@ func main() {
 
 func run() error {
 	cfg := config.Load()
-	logger := newLogger(cfg)
+	logger := newLogger(cfg.IsProduction())
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
@@ -29,11 +29,12 @@ func run() error {
 	if err != nil {
 		return err
 	}
+
 	return a.Run(ctx)
 }
 
-func newLogger(cfg config.Config) *slog.Logger {
-	if cfg.IsProduction() {
+func newLogger(isProduction bool) *slog.Logger {
+	if isProduction {
 		return slog.New(slog.NewJSONHandler(os.Stdout, nil))
 	}
 	return slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelDebug}))
