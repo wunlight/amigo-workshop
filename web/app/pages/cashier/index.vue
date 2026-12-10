@@ -6,6 +6,12 @@ definePageMeta({
   middleware: ['auth'],
 })
 
+const cart = useCartStore()
+const toast = useToast()
+
+const operationQuery = ref('')
+const sparepartQuery = ref('')
+
 const {
   data: operations,
   pending: operationPending,
@@ -14,6 +20,18 @@ const {
 } = useFetch<Operation[]>('/api/operations', {
   key: 'operations',
   default: () => [],
+  query: computed(() => ({
+    search: sparepartQuery.value.trim() || undefined
+  })),
+  watch: false
+})
+
+const searchOperation = debounce(() => {
+  refreshOperation()
+}, 500)
+
+watch(operationQuery, () => {
+  searchOperation()
 })
 
 const {
@@ -24,20 +42,19 @@ const {
 } = useFetch<Sparepart[]>('/api/spareparts', {
   key: 'spareparts',
   default: () => [],
+  query: computed(() => ({
+    search: sparepartQuery.value.trim() || undefined
+  })),
+  watch: false
 })
 
-const cart = useCartStore()
-const toast = useToast()
+const searchSparepart = debounce(() => {
+  refreshSparepart()
+}, 500)
 
-const filterType = ref<'operation' | 'sparepart'>('operation')
-
-const toggleFilterType = () => {
-  if (filterType.value === 'operation') {
-    filterType.value = 'sparepart'
-  } else {
-    filterType.value = 'operation'
-  }
-}
+watch(sparepartQuery, () => {
+  searchSparepart()
+})
 
 const showForm = ref(false)
 const formType = ref<'operation' | 'sparepart' | 'checkout' | 'receipt' | null>(null)
@@ -190,7 +207,7 @@ onMounted(() => {
       <div class="flex items-center justify-between">
         <h6 class="font-medium text-xl">Operations</h6>
         <div class="flex gap-3">
-          <input type="text" placeholder="Filter Operations..." class="px-2! h-7! text-sm" />
+          <input v-model="operationQuery" type="text" placeholder="Filter Operations..." class="px-2! h-7! text-sm" />
           <button
             class="gap-1.5! px-2! h-7! text-sm text-slate-50 bg-blue-500 hover:bg-blue-600"
             @click="openForm('operation')"
@@ -224,7 +241,7 @@ onMounted(() => {
       <div class="flex items-center justify-between">
         <h6 class="font-medium text-xl">Spareparts</h6>
         <div class="flex gap-3">
-          <input type="text" placeholder="Filter Spareparts..." class="px-2! h-7! text-sm" />
+          <input v-model="sparepartQuery" type="text" placeholder="Filter Spareparts..." class="px-2! h-7! text-sm" />
           <button
             class="gap-1.5! px-2! h-7! text-sm text-slate-50 bg-blue-500 hover:bg-blue-600"
             @click="openForm('sparepart')"
