@@ -19,14 +19,8 @@ func NewHandler(service *Service, logger *slog.Logger) *Handler {
 	}
 }
 
-func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /dashboard", h.GetDashboard)
-}
-
-func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	mux := http.NewServeMux()
-	h.RegisterRoutes(mux)
-	mux.ServeHTTP(w, r)
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, mw func(http.Handler) http.Handler) {
+	mux.Handle("GET /dashboard", mw(http.HandlerFunc(h.GetDashboard)))
 }
 
 func (h *Handler) GetDashboard(w http.ResponseWriter, r *http.Request) {

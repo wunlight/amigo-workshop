@@ -13,6 +13,6 @@ func buildRouter(modules ...routeRegistrar) http.Handler {
 	}
 
 	root := http.NewServeMux()
-	root.Handle("/api/v1/", http.StripPrefix("/api/v1", api))
+	root.Handle("/api/", http.StripPrefix("/api", api))
 	return root
 }

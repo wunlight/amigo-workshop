@@ -16,19 +16,13 @@ func NewHandler(svc *Service, logger *slog.Logger) *Handler {
 	return &Handler{svc: svc, logger: logger}
 }
 
-func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("POST /operations", h.Create)
-	mux.HandleFunc("GET /operations", h.List)
-	mux.HandleFunc("GET /operations/{id}", h.GetByID)
-	mux.HandleFunc("PUT /operations/{id}", h.Update)
-	mux.HandleFunc("POST /operations/activate", h.Activate)
-	mux.HandleFunc("POST /operations/deactivate", h.Deactivate)
-}
-
-func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	mux := http.NewServeMux()
-	h.RegisterRoutes(mux)
-	mux.ServeHTTP(w, r)
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, mw func(http.Handler) http.Handler) {
+	mux.Handle("POST /operations", mw(http.HandlerFunc(h.Create)))
+	mux.Handle("GET /operations", mw(http.HandlerFunc(h.List)))
+	mux.Handle("GET /operations/{id}", mw(http.HandlerFunc(h.GetByID)))
+	mux.Handle("PUT /operations/{id}", mw(http.HandlerFunc(h.Update)))
+	mux.Handle("POST /operations/activate", mw(http.HandlerFunc(h.Activate)))
+	mux.Handle("POST /operations/deactivate", mw(http.HandlerFunc(h.Deactivate)))
 }
 
 func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {

@@ -36,7 +36,6 @@ func NewModule(db *sql.DB, logger *slog.Logger, tokenSvc *token.Service) *Module
 }
 
 func (m *Module) RegisterRoutes(mux *http.ServeMux) {
-	mux.Handle("/sales", m.authMW(http.HandlerFunc(m.orderHandler.ServeHTTP)))
-	mux.Handle("/sales/", m.authMW(http.HandlerFunc(m.orderHandler.ServeHTTP)))
-	mux.Handle("/dashboard", m.authMW(http.HandlerFunc(m.dashboardHandler.ServeHTTP)))
+	m.orderHandler.RegisterRoutes(mux, m.authMW)
+	m.dashboardHandler.RegisterRoutes(mux, m.authMW)
 }

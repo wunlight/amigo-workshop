@@ -16,16 +16,10 @@ func NewHandler(svc *Service, logger *slog.Logger) *Handler {
 	return &Handler{svc: svc, logger: logger}
 }
 
-func (h *Handler) RegisterRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("POST /sales", h.Checkout)
-	mux.HandleFunc("GET /sales", h.List)
-	mux.HandleFunc("GET /sales/{id}", h.GetByID)
-}
-
-func (h *Handler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	mux := http.NewServeMux()
-	h.RegisterRoutes(mux)
-	mux.ServeHTTP(w, r)
+func (h *Handler) RegisterRoutes(mux *http.ServeMux, mw func(http.Handler) http.Handler) {
+	mux.Handle("POST /sales", mw(http.HandlerFunc(h.Checkout)))
+	mux.Handle("GET /sales", mw(http.HandlerFunc(h.List)))
+	mux.Handle("GET /sales/{id}", mw(http.HandlerFunc(h.GetByID)))
 }
 
 func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
