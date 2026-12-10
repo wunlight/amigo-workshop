@@ -29,6 +29,16 @@ const {
 const cart = useCartStore()
 const toast = useToast()
 
+const filterType = ref<'operation' | 'sparepart'>('operation')
+
+const toggleFilterType = () => {
+  if (filterType.value === 'operation') {
+    filterType.value = 'sparepart'
+  } else {
+    filterType.value = 'operation'
+  }
+}
+
 const showForm = ref(false)
 const formType = ref<'operation' | 'sparepart' | 'checkout' | 'receipt' | null>(null)
 
@@ -175,125 +185,124 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="grid grid-cols-4 h-full">
-    <div class="col-span-3 min-h-0">
-      <div class="flex flex-col gap-3 p-3 min-h-0 h-full">
-        <div class="flex items-center justify-between">
-          <h6 class="font-medium text-2xl">Operations</h6>
-          <div class="flex gap-3">
-            <button
-              class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
-              @click="openForm('operation')"
-            >
-              <span class="icon-[tabler--plus]"></span>
-              <span>Add New Operation</span>
-            </button>
-          </div>
-        </div>
-        <hr />
-        <div v-if="operationPending" class="text-center">Loading...</div>
-        <div v-else-if="operationError" class="flex flex-col items-center gap-3">
-          <span>Failed to load operations.</span>
-          <button class="hover:bg-slate-50 border border-slate-300" @click="refreshOperation()">
-            Retry
+  <div class="grid grid-cols-4 min-h-0 h-full overflow-hidden">
+    <div class="col-span-3 flex flex-col gap-3 p-3 min-h-0 overflow-hidden">
+      <div class="flex items-center justify-between">
+        <h6 class="font-medium text-xl">Operations</h6>
+        <div class="flex gap-3">
+          <input type="text" placeholder="Filter Operations..." class="px-2! h-7! text-sm" />
+          <button
+            class="gap-1.5! px-2! h-7! text-sm text-slate-50 bg-blue-500 hover:bg-blue-600"
+            @click="openForm('operation')"
+          >
+            <span class="icon-[tabler--plus]"></span>
+            <span>Add New Operation</span>
           </button>
-        </div>
-        <div v-else-if="operations?.length <= 0" class="text-center">No operation found.</div>
-        <div v-else class="flex gap-3 overflow-x-auto">
-          <OperationCatalogCard
-            v-for="item in operations"
-            :key="item.id"
-            :data="item"
-            :is-in-cart="cart.isInCart(item.id)"
-            @add-item="addItemToCart"
-            @remove-item="cart.removeItem"
-          />
-        </div>
-        <div></div>
-        <div class="flex items-center justify-between">
-          <h6 class="font-medium text-2xl">Spareparts</h6>
-          <div class="flex gap-3">
-            <button
-              class="h-8! text-slate-50 bg-blue-500 hover:bg-blue-600"
-              @click="openForm('sparepart')"
-            >
-              <span class="icon-[tabler--plus]"></span>
-              <span>Add New Sparepart</span>
-            </button>
-          </div>
-        </div>
-        <hr />
-        <div v-if="sparepartPending" class="text-center">Loading...</div>
-        <div v-else-if="sparepartError" class="flex flex-col items-center gap-3">
-          <span>Failed to load spareparts.</span>
-          <button class="hover:bg-slate-50 border border-slate-300" @click="refreshSparepart()">
-            Retry
-          </button>
-        </div>
-        <div v-else-if="spareparts?.length <= 0" class="text-center">No sparepart found.</div>
-        <div v-else class="grid grid-cols-4 gap-3 min-h-0 overflow-y-auto">
-          <SparepartCatalogCard
-            v-for="item in spareparts"
-            :key="item.id"
-            :data="item"
-            :qty="cart.getItemQty(item.id)"
-            :is-in-cart="cart.isInCart(item.id)"
-            @add-item="addItemToCart"
-            @inc-qty="cart.incQty"
-            @dec-qty="cart.decQty"
-          />
         </div>
       </div>
-    </div>
-    <div class="col-span-1 min-h-0">
-      <div class="flex flex-col p-3 min-h-0 h-full bg-slate-100 border-l border-slate-300">
-        <div class="flex items-center">
-          <h6 class="font-medium text-xl mr-auto">Transaction Cart</h6>
-          <button
-            v-if="cart.items.length > 0"
-            class="justify-center px-0! size-7! text-slate-700 border border-slate-300"
-            @click="cart.clearCart"
-          >
-            <span class="icon-[tabler--trash]"></span>
-          </button>
-        </div>
-        <hr class="my-3" />
-        <div class="flex flex-col gap-1.5 min-h-0 h-full overflow-y-auto">
-          <CartItem
-            v-for="item in cart.items"
-            :key="item.lineId"
-            :data="item"
-            :qty="cart.getItemQty(item.refId)"
-            @remove-item="cart.removeItem"
-            @inc-qty="cart.incQty"
-            @dec-qty="cart.decQty"
-            @update-price="cart.updatePrice"
-          />
-        </div>
-        <hr class="my-3" />
-        <div class="flex flex-col gap-1.5">
-          <div class="flex justify-between text-sm text-slate-500">
-            <p>Total Operations</p>
-            <p>Rp. {{ cart.getOperationAmount.toLocaleString('id-ID') }}</p>
-          </div>
-          <div class="flex justify-between text-sm text-slate-500">
-            <p>Total Spareparts</p>
-            <p>Rp. {{ cart.getSparepartAmount.toLocaleString('id-ID') }}</p>
-          </div>
-          <div class="flex justify-between font-medium">
-            <p>Grand Total</p>
-            <p>Rp. {{ cart.getGrandTotal.toLocaleString('id-ID') }}</p>
-          </div>
-        </div>
-        <hr class="my-3" />
-        <button
-          :disabled="cart.items.length <= 0"
-          class="shrink-0 justify-center text-slate-50 bg-blue-500 hover:bg-blue-600"
-          @click="openForm('checkout')"
-        >
-          <span>Checkout</span>
+      <hr />
+      <div v-if="operationPending" class="text-center">Loading...</div>
+      <div v-else-if="operationError" class="flex flex-col items-center gap-3">
+        <span>Failed to load operations.</span>
+        <button class="hover:bg-slate-50 border border-slate-300" @click="refreshOperation()">
+          Retry
         </button>
       </div>
+      <div v-else-if="operations?.length <= 0" class="text-center">No operation found.</div>
+      <div v-else class="shrink-0 flex gap-3 overflow-x-auto">
+        <OperationCatalogCard
+          v-for="item in operations"
+          :key="item.id"
+          :data="item"
+          :is-in-cart="cart.isInCart(item.id)"
+          @add-item="addItemToCart"
+          @remove-item="cart.removeItem"
+        />
+      </div>
+      <div></div>
+
+      <div class="flex items-center justify-between">
+        <h6 class="font-medium text-xl">Spareparts</h6>
+        <div class="flex gap-3">
+          <input type="text" placeholder="Filter Spareparts..." class="px-2! h-7! text-sm" />
+          <button
+            class="gap-1.5! px-2! h-7! text-sm text-slate-50 bg-blue-500 hover:bg-blue-600"
+            @click="openForm('sparepart')"
+          >
+            <span class="icon-[tabler--plus]"></span>
+            <span>Add New Sparepart</span>
+          </button>
+        </div>
+      </div>
+      <hr />
+      <div v-if="sparepartPending" class="text-center">Loading...</div>
+      <div v-else-if="sparepartError" class="flex flex-col items-center gap-3">
+        <span>Failed to load spareparts.</span>
+        <button class="hover:bg-slate-50 border border-slate-300" @click="refreshSparepart()">
+          Retry
+        </button>
+      </div>
+      <div v-else-if="spareparts?.length <= 0" class="text-center">No sparepart found.</div>
+      <div v-else class="grid grid-cols-4 gap-3 min-h-0 max-h-full overflow-y-auto">
+        <SparepartCatalogCard
+          v-for="item in spareparts"
+          :key="item.id"
+          :data="item"
+          :qty="cart.getItemQty(item.id)"
+          :is-in-cart="cart.isInCart(item.id)"
+          @add-item="addItemToCart"
+          @inc-qty="cart.incQty"
+          @dec-qty="cart.decQty"
+        />
+      </div>
+    </div>
+    <div class="flex flex-col p-3 min-h-0 h-full bg-slate-100 border-l border-slate-300">
+      <div class="flex items-center">
+        <h6 class="font-medium text-xl mr-auto">Transaction Cart</h6>
+        <button
+          v-if="cart.items.length > 0"
+          class="justify-center px-0! size-7! text-slate-700 border border-slate-300"
+          @click="cart.clearCart"
+        >
+          <span class="icon-[tabler--trash]"></span>
+        </button>
+      </div>
+      <hr class="my-3" />
+      <div class="flex flex-col gap-1.5 min-h-0 h-full overflow-y-auto">
+        <CartItem
+          v-for="item in cart.items"
+          :key="item.lineId"
+          :data="item"
+          :qty="cart.getItemQty(item.refId)"
+          @remove-item="cart.removeItem"
+          @inc-qty="cart.incQty"
+          @dec-qty="cart.decQty"
+          @update-price="cart.updatePrice"
+        />
+      </div>
+      <hr class="my-3" />
+      <div class="flex flex-col gap-1.5">
+        <div class="flex justify-between text-sm text-slate-500">
+          <p>Total Operations</p>
+          <p>Rp. {{ cart.getOperationAmount.toLocaleString('id-ID') }}</p>
+        </div>
+        <div class="flex justify-between text-sm text-slate-500">
+          <p>Total Spareparts</p>
+          <p>Rp. {{ cart.getSparepartAmount.toLocaleString('id-ID') }}</p>
+        </div>
+        <div class="flex justify-between font-medium">
+          <p>Grand Total</p>
+          <p>Rp. {{ cart.getGrandTotal.toLocaleString('id-ID') }}</p>
+        </div>
+      </div>
+      <hr class="my-3" />
+      <button
+        :disabled="cart.items.length <= 0"
+        class="shrink-0 justify-center text-slate-50 bg-blue-500 hover:bg-blue-600"
+        @click="openForm('checkout')"
+      >
+        <span>Checkout</span>
+      </button>
     </div>
 
     <UiDialog v-model="showForm">

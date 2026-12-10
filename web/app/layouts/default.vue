@@ -15,7 +15,7 @@ const handleLogout = async () => {
 </script>
 
 <template>
-  <div class="flex flex-col h-svh overflow-hidden">
+  <div class="flex flex-col min-h-0 h-svh overflow-hidden">
     <div
       class="flex items-center justify-between px-4.5 py-1 bg-slate-100 border-b border-slate-300"
     >
