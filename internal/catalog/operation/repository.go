@@ -56,8 +56,6 @@ func (r *repository) List(ctx context.Context, search string) ([]OperationRecord
 		  AND ($1 = '' OR name ILIKE '%' || $1 || '%')
     ORDER BY name ASC`
 
-	query += ` ORDER BY name ASC`
-
 	rows, err := r.db.QueryContext(ctx, query, search)
 	if err != nil {
 		return nil, mapError(err)
