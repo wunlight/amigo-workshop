@@ -72,7 +72,7 @@ func (h *Handler) Me(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	json.WriteResponse(w, http.StatusOK, MeResponse{
+	json.WriteResponse(w, http.StatusOK, UserResponse{
 		ID:       claims.UserID,
 		Username: claims.Username,
 	})

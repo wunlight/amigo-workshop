@@ -21,22 +21,22 @@ func NewAuthService(userRepo user.Repository) *AuthService {
 	return &AuthService{userRepo: userRepo}
 }
 
-func (s *AuthService) Login(ctx context.Context, input LoginRequest) (LoginResponse, error) {
+func (s *AuthService) Login(ctx context.Context, input LoginRequest) (UserResponse, error) {
 	user, err := s.userRepo.GetByUsername(ctx, input.Username)
 	if err != nil {
-		return LoginResponse{}, ErrInvalidCredentials
+		return UserResponse{}, ErrInvalidCredentials
 	}
 
 	match, err := argon2id.ComparePasswordAndHash(input.Password, user.PasswordHash)
 	if err != nil {
-		return LoginResponse{}, ErrInvalidCredentials
+		return UserResponse{}, ErrInvalidCredentials
 	}
 
 	if !match {
-		return LoginResponse{}, ErrInvalidCredentials
+		return UserResponse{}, ErrInvalidCredentials
 	}
 
-	return LoginResponse{
+	return UserResponse{
 		ID:       user.ID,
 		Username: user.Username,
 	}, nil

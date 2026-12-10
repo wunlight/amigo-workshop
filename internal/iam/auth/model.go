@@ -7,12 +7,7 @@ type LoginRequest struct {
 	Password string `json:"password"`
 }
 
-type LoginResponse struct {
-	ID       string `json:"id"`
-	Username string `json:"username"`
-}
-
-type MeResponse struct {
+type UserResponse struct {
 	ID       string `json:"id"`
 	Username string `json:"username"`
 }
