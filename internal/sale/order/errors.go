@@ -1,4 +1,4 @@
-package sale
+package order
 
 import "errors"
 
@@ -13,7 +13,7 @@ var (
 	ErrItemNameRequired       = errors.New("item name is required")
 	ErrInvalidQty             = errors.New("qty must be greater than zero")
 	ErrInvalidUnitPrice       = errors.New("unit price must not be negative")
-	ErrSaleNotFound           = errors.New("sale not found")
+	ErrOrderNotFound          = errors.New("order not found")
 	ErrVoidReasonRequired     = errors.New("void reason is required")
-	ErrSaleVoided             = errors.New("sale already voided")
+	ErrOrderVoided            = errors.New("order already voided")
 )

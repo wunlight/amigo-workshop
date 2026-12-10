@@ -1,4 +1,4 @@
-package sale
+package order
 
 import (
 	"context"
@@ -6,32 +6,34 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"github.com/wunlight/amigo/internal/shared/postgres"
 )
 
-type SaleRepository interface {
-	CreateCompleted(ctx context.Context, input Sale) (Sale, error)
-	GetByID(ctx context.Context, id string) (Sale, error)
-	GetByIdempotencyKey(ctx context.Context, key string) (Sale, error)
-	List(ctx context.Context) ([]Sale, error)
-	Void(ctx context.Context, saleID, userId, reason string) error
+type Repository interface {
+	CreateCompleted(ctx context.Context, input OrderRecord) (OrderRecord, error)
+	GetByID(ctx context.Context, id string) (OrderRecord, error)
+	GetByIdempotencyKey(ctx context.Context, key string) (OrderRecord, error)
+	List(ctx context.Context) ([]OrderRecord, error)
+	Void(ctx context.Context, orderID, userID, reason string) error
 }
 
-type PgSaleRepository struct {
+type repository struct {
 	db *sql.DB
 }
 
-func NewSaleRepository(db *sql.DB) *PgSaleRepository {
-	return &PgSaleRepository{db: db}
+func NewRepository(db *sql.DB) Repository {
+	return &repository{db: db}
 }
 
-func (r *PgSaleRepository) CreateCompleted(ctx context.Context, input Sale) (Sale, error) {
+func (r *repository) CreateCompleted(ctx context.Context, input OrderRecord) (OrderRecord, error) {
 	tx, err := r.db.BeginTx(ctx, nil)
 	if err != nil {
-		return Sale{}, fmt.Errorf("begin transaction: %w", err)
+		return OrderRecord{}, fmt.Errorf("begin transaction: %w", err)
 	}
 	defer tx.Rollback()
 
-	var saleID string
+	var orderID string
 
 	const q = `
 		INSERT INTO sales (
@@ -52,73 +54,49 @@ func (r *PgSaleRepository) CreateCompleted(ctx context.Context, input Sale) (Sal
 		input.TotalAmount,
 		input.Notes,
 		input.CreatedBy,
-	).Scan(&saleID)
+	).Scan(&orderID)
 
 	if errors.Is(err, sql.ErrNoRows) {
 		if rbErr := tx.Rollback(); rbErr != nil {
-			return Sale{}, fmt.Errorf("rollback duplicate checkout: %w", rbErr)
+			return OrderRecord{}, fmt.Errorf("rollback duplicate checkout: %w", rbErr)
 		}
 
 		existing, getErr := r.GetByIdempotencyKey(ctx, input.IdempotencyKey)
 		if getErr != nil {
-			return Sale{}, getErr
+			return OrderRecord{}, getErr
 		}
 
 		return existing, nil
 	}
 
 	if err != nil {
-		return Sale{}, fmt.Errorf("insert sale: %w", err)
+		return OrderRecord{}, fmt.Errorf("insert sale: %w", err)
 	}
 
-	input.ID = saleID
+	input.ID = orderID
 
-	if err := r.insertSparepartItems(
-		ctx,
-		tx,
-		saleID,
-		input.Items,
-	); err != nil {
-		return Sale{}, err
+	if err := r.insertSparepartItems(ctx, tx, orderID, input.Items); err != nil {
+		return OrderRecord{}, err
 	}
 
-	if err := r.insertOperationItems(
-		ctx,
-		tx,
-		saleID,
-		input.Items,
-	); err != nil {
-		return Sale{}, err
+	if err := r.insertOperationItems(ctx, tx, orderID, input.Items); err != nil {
+		return OrderRecord{}, err
 	}
 
 	if err := tx.Commit(); err != nil {
-		return Sale{}, fmt.Errorf("commit sale: %w", err)
+		return OrderRecord{}, fmt.Errorf("commit sale: %w", err)
 	}
 
-	return r.GetByID(ctx, saleID)
+	return r.GetByID(ctx, orderID)
 }
 
 type DBTX interface {
-	ExecContext(
-		context.Context,
-		string,
-		...any,
-	) (sql.Result, error)
-
-	QueryContext(
-		context.Context,
-		string,
-		...any,
-	) (*sql.Rows, error)
-
-	QueryRowContext(
-		context.Context,
-		string,
-		...any,
-	) *sql.Row
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
 }
 
-func (r *PgSaleRepository) insertSparepartItems(ctx context.Context, tx DBTX, saleID string, items []SaleItem) error {
+func (r *repository) insertSparepartItems(ctx context.Context, tx DBTX, orderID string, items []OrderItemRecord) error {
 	for _, item := range items {
 		if item.ItemType != ItemTypeSparepart {
 			continue
@@ -141,7 +119,7 @@ func (r *PgSaleRepository) insertSparepartItems(ctx context.Context, tx DBTX, sa
 		_, err := tx.ExecContext(
 			ctx,
 			q,
-			saleID,
+			orderID,
 			*item.SparepartID,
 			item.Name,
 			item.Qty,
@@ -156,7 +134,7 @@ func (r *PgSaleRepository) insertSparepartItems(ctx context.Context, tx DBTX, sa
 	return nil
 }
 
-func (r *PgSaleRepository) insertOperationItems(ctx context.Context, tx DBTX, saleID string, items []SaleItem) error {
+func (r *repository) insertOperationItems(ctx context.Context, tx DBTX, orderID string, items []OrderItemRecord) error {
 	for _, item := range items {
 		if item.ItemType != ItemTypeOperation {
 			continue
@@ -179,7 +157,7 @@ func (r *PgSaleRepository) insertOperationItems(ctx context.Context, tx DBTX, sa
 		_, err := tx.ExecContext(
 			ctx,
 			q,
-			saleID,
+			orderID,
 			*item.OperationID,
 			item.Name,
 			item.Qty,
@@ -194,7 +172,7 @@ func (r *PgSaleRepository) insertOperationItems(ctx context.Context, tx DBTX, sa
 	return nil
 }
 
-func (r *PgSaleRepository) GetByID(ctx context.Context, id string) (Sale, error) {
+func (r *repository) GetByID(ctx context.Context, id string) (OrderRecord, error) {
 	const q = `
 		SELECT
 			id,
@@ -213,22 +191,22 @@ func (r *PgSaleRepository) GetByID(ctx context.Context, id string) (Sale, error)
 
 	row := r.db.QueryRowContext(ctx, q, id)
 
-	s, err := scanSale(row)
+	o, err := scanOrder(row)
 	if errors.Is(err, sql.ErrNoRows) {
-		return Sale{}, ErrSaleNotFound
+		return OrderRecord{}, ErrOrderNotFound
 	}
 	if err != nil {
-		return Sale{}, fmt.Errorf("get sale: %w", err)
+		return OrderRecord{}, fmt.Errorf("get sale: %w", err)
 	}
 
-	if err := r.loadItems(ctx, r.db, &s); err != nil {
-		return Sale{}, err
+	if err := r.loadItems(ctx, r.db, &o); err != nil {
+		return OrderRecord{}, err
 	}
 
-	return s, nil
+	return o, nil
 }
 
-func (r *PgSaleRepository) GetByIdempotencyKey(ctx context.Context, key string) (Sale, error) {
+func (r *repository) GetByIdempotencyKey(ctx context.Context, key string) (OrderRecord, error) {
 	const q = `
 		SELECT
 			id,
@@ -247,25 +225,22 @@ func (r *PgSaleRepository) GetByIdempotencyKey(ctx context.Context, key string) 
 
 	row := r.db.QueryRowContext(ctx, q, key)
 
-	s, err := scanSale(row)
+	o, err := scanOrder(row)
 	if errors.Is(err, sql.ErrNoRows) {
-		return Sale{}, ErrSaleNotFound
+		return OrderRecord{}, ErrOrderNotFound
 	}
 	if err != nil {
-		return Sale{}, fmt.Errorf(
-			"get sale by idempotency key: %w",
-			err,
-		)
+		return OrderRecord{}, fmt.Errorf("get sale by idempotency key: %w", err)
 	}
 
-	if err := r.loadItems(ctx, r.db, &s); err != nil {
-		return Sale{}, err
+	if err := r.loadItems(ctx, r.db, &o); err != nil {
+		return OrderRecord{}, err
 	}
 
-	return s, nil
+	return o, nil
 }
 
-func (r *PgSaleRepository) loadItems(ctx context.Context, db DBTX, s *Sale) error {
+func (r *repository) loadItems(ctx context.Context, db DBTX, o *OrderRecord) error {
 	rows, err := db.QueryContext(ctx, `
         SELECT
             id,
@@ -294,14 +269,14 @@ func (r *PgSaleRepository) loadItems(ctx context.Context, db DBTX, s *Sale) erro
             subtotal
         FROM sale_operation_items
         WHERE sale_id = $1
-    `, s.ID)
+    `, o.ID)
 	if err != nil {
 		return fmt.Errorf("query sale items: %w", err)
 	}
 	defer rows.Close()
 
 	for rows.Next() {
-		var item SaleItem
+		var item OrderItemRecord
 		var id string
 		var saleID string
 		var sparepartID sql.NullString
@@ -332,7 +307,7 @@ func (r *PgSaleRepository) loadItems(ctx context.Context, db DBTX, s *Sale) erro
 			item.OperationID = &operationID.String
 		}
 
-		s.Items = append(s.Items, item)
+		o.Items = append(o.Items, item)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -342,7 +317,7 @@ func (r *PgSaleRepository) loadItems(ctx context.Context, db DBTX, s *Sale) erro
 	return nil
 }
 
-func (r *PgSaleRepository) List(ctx context.Context) ([]Sale, error) {
+func (r *repository) List(ctx context.Context) ([]OrderRecord, error) {
 	const q = `
 		SELECT
 			id,
@@ -366,14 +341,14 @@ func (r *PgSaleRepository) List(ctx context.Context) ([]Sale, error) {
 	}
 	defer rows.Close()
 
-	result := make([]Sale, 0)
+	result := make([]OrderRecord, 0)
 
 	for rows.Next() {
-		s, err := scanSale(rows)
+		o, err := scanOrder(rows)
 		if err != nil {
 			return nil, err
 		}
-		result = append(result, s)
+		result = append(result, o)
 	}
 
 	if err := rows.Err(); err != nil {
@@ -387,8 +362,8 @@ type rowScanner interface {
 	Scan(dest ...any) error
 }
 
-func scanSale(row rowScanner) (Sale, error) {
-	var s Sale
+func scanOrder(row rowScanner) (OrderRecord, error) {
+	var o OrderRecord
 
 	var id string
 	var key string
@@ -399,39 +374,39 @@ func scanSale(row rowScanner) (Sale, error) {
 	err := row.Scan(
 		&id,
 		&key,
-		&s.PaymentMethod,
-		&s.TotalAmount,
-		&s.Notes,
-		&s.SoldAt,
+		&o.PaymentMethod,
+		&o.TotalAmount,
+		&o.Notes,
+		&o.SoldAt,
 		&voidedAt,
 		&voidedBy,
 		&voidReason,
-		&s.CreatedAt,
-		&s.CreatedBy,
+		&o.CreatedAt,
+		&o.CreatedBy,
 	)
 	if err != nil {
-		return Sale{}, err
+		return OrderRecord{}, err
 	}
 
-	s.ID = id
-	s.IdempotencyKey = key
+	o.ID = id
+	o.IdempotencyKey = key
 
 	if voidedAt.Valid {
-		s.VoidedAt = &voidedAt.Time
+		o.VoidedAt = &voidedAt.Time
 	}
 	if voidedBy.Valid {
-		s.VoidedBy = &voidedBy.String
+		o.VoidedBy = &voidedBy.String
 	}
 	if voidReason.Valid {
-		s.VoidReason = &voidReason.String
+		o.VoidReason = &voidReason.String
 	}
 
-	s.Items = make([]SaleItem, 0)
+	o.Items = make([]OrderItemRecord, 0)
 
-	return s, nil
+	return o, nil
 }
 
-func (r *PgSaleRepository) Void(ctx context.Context, saleID, userID, reason string) error {
+func (r *repository) Void(ctx context.Context, orderID, userID, reason string) error {
 	reason = strings.TrimSpace(reason)
 	if reason == "" {
 		return ErrVoidReasonRequired
@@ -445,7 +420,7 @@ func (r *PgSaleRepository) Void(ctx context.Context, saleID, userID, reason stri
 			void_reason = $3
 		WHERE id = $1
 			AND voided_at IS NULL`
-	result, err := r.db.ExecContext(ctx, q, saleID, userID, reason)
+	result, err := r.db.ExecContext(ctx, q, orderID, userID, reason)
 	if err != nil {
 		return fmt.Errorf("void sale: %w", err)
 	}
@@ -464,18 +439,29 @@ func (r *PgSaleRepository) Void(ctx context.Context, saleID, userID, reason stri
 				FROM sales
 				WHERE id = $1
 			)`
-		err := r.db.QueryRowContext(ctx, q, saleID).Scan(&exists)
+		err := r.db.QueryRowContext(ctx, q, orderID).Scan(&exists)
 
 		if err != nil {
 			return fmt.Errorf("check sale existence: %w", err)
 		}
 
 		if !exists {
-			return ErrSaleNotFound
+			return ErrOrderNotFound
 		}
 
-		return ErrSaleVoided
+		return ErrOrderVoided
 	}
 
 	return nil
+}
+
+func mapError(err error) error {
+	err = postgres.MapError(err)
+
+	switch {
+	case errors.Is(err, postgres.ErrNotFound):
+		return ErrOrderNotFound
+	default:
+		return err
+	}
 }

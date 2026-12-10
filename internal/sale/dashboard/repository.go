@@ -20,8 +20,8 @@ type repository struct {
 	db *sql.DB
 }
 
-func NewRepository(db *sql.DB) repository {
-	return repository{db: db}
+func NewRepository(db *sql.DB) *repository {
+	return &repository{db: db}
 }
 
 func (r *repository) GetSalesSummary(ctx context.Context, start time.Time, end time.Time) (SalesSummary, error) {

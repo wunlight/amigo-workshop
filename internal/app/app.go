@@ -9,6 +9,7 @@ import (
 
 	"github.com/wunlight/amigo/internal/catalog"
 	"github.com/wunlight/amigo/internal/iam"
+	"github.com/wunlight/amigo/internal/sale"
 	"github.com/wunlight/amigo/internal/platform/config"
 	"github.com/wunlight/amigo/internal/platform/database"
 	"github.com/wunlight/amigo/internal/platform/httpserver"
@@ -62,7 +63,7 @@ func New(ctx context.Context, cfg config.Config, logger *slog.Logger) (*App, err
 		healthModule{},
 		iam.NewModule(db, logger, cfg.JwtSecret),
 		catalog.NewModule(db, logger),
-		saleModule(db, logger),
+		sale.NewModule(db, logger),
 	)
 
 	handler := httpserver.Chain(router,

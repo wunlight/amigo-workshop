@@ -1,9 +1,10 @@
 package dashboard
 
 import (
-	"encoding/json"
 	"log/slog"
 	"net/http"
+
+	"github.com/wunlight/amigo/internal/shared/json"
 )
 
 type Handler struct {
@@ -31,19 +32,9 @@ func (h *Handler) GetDashboard(w http.ResponseWriter, r *http.Request) {
 			slog.Any("error", err),
 		)
 
-		writeError(w, http.StatusInternalServerError, "failed to get dashboard")
+		json.WriteError(w, http.StatusInternalServerError, "failed to get dashboard")
 		return
 	}
 
-	writeJSON(w, http.StatusOK, result)
-}
-
-func writeJSON(w http.ResponseWriter, status int, v any) {
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(v)
-}
-
-func writeError(w http.ResponseWriter, status int, msg string) {
-	writeJSON(w, status, map[string]string{"error": msg})
+	json.WriteResponse(w, http.StatusOK, result)
 }
