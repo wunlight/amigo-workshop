@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { DashboardResponse } from '~/types/sales.type';
+import type { DashboardResponse } from '~/types/sales.type'
 
-const { data } = useFetch<DashboardResponse>('/api/v1/dashboard', {
+const { data } = useFetch<DashboardResponse>('/api/dashboard', {
   key: 'dashboard',
 })
 
@@ -10,14 +10,12 @@ const salesOverviewLabels = computed(() =>
     new Intl.DateTimeFormat('id-ID', {
       day: 'numeric',
       month: 'short',
-    }).format(new Date(item.period))
-  )
+    }).format(new Date(item.period)),
+  ),
 )
 
 const salesOverviewData = computed(() =>
-  (data.value?.sales_overview ?? []).map(
-    (item) => item.total_revenue
-  )
+  (data.value?.sales_overview ?? []).map((item) => item.total_revenue),
 )
 
 const paymentMethodLabels = computed<string[]>(() =>
@@ -25,27 +23,25 @@ const paymentMethodLabels = computed<string[]>(() =>
     const labels: Record<PaymentMethod, string> = {
       CASH: 'Cash',
       TRANSFER: 'Transfer',
-      QRIS: "QRIS"
+      QRIS: 'QRIS',
     }
 
     return labels[item.payment_method]
-  })
+  }),
 )
 
 const paymentMethodData = computed<number[]>(() =>
-  (data.value?.payment_methods ?? []).map(
-    (item) => item.total_revenue
-  )
+  (data.value?.payment_methods ?? []).map((item) => item.total_revenue),
 )
 
 const formatDate = (input: string) => {
   const date = new Date(input)
   const formatted = new Intl.DateTimeFormat('id-ID', {
-  timeZone: 'Asia/Jakarta',
-  dateStyle: 'medium',
-  timeStyle: 'short',
-}).format(date)
-return formatted
+    timeZone: 'Asia/Jakarta',
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(date)
+  return formatted
 }
 </script>
 
@@ -61,7 +57,12 @@ return formatted
         <div class="flex flex-col gap-1">
           <p class="text-sm text-slate-500">Total Revenue</p>
           <p class="font-medium text-2xl">
-            Rp. {{ data?.summary.total_revenue ? Number(data.summary.total_revenue).toLocaleString('id-ID') : 0 }}
+            Rp.
+            {{
+              data?.summary.total_revenue
+                ? Number(data.summary.total_revenue).toLocaleString('id-ID')
+                : 0
+            }}
           </p>
           <p class="text-xs text-slate-500">Today</p>
         </div>
@@ -87,7 +88,12 @@ return formatted
         <div class="flex flex-col gap-1">
           <p class="text-sm text-slate-500">Average Sale</p>
           <p class="font-medium text-2xl">
-            Rp. {{ data?.summary.average_transactions ? Number(data.summary.average_transactions).toLocaleString('id-ID') : 0 }}
+            Rp.
+            {{
+              data?.summary.average_transactions
+                ? Number(data.summary.average_transactions).toLocaleString('id-ID')
+                : 0
+            }}
           </p>
           <p class="text-xs text-slate-500">Per Transaction</p>
         </div>
@@ -107,67 +113,73 @@ return formatted
 
       <div class="col-span-3 p-3 bg-slate-50 border border-slate-300 rounded-lg">
         <UiBarChart :labels="salesOverviewLabels" :data="salesOverviewData" label="Revenue" />
-    </div>
-    <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg">
-      <UiDoughnutChart :labels="paymentMethodLabels" :data="paymentMethodData" />
-    </div>
-    <div class="col-span-2 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg">
-      <h6 class="font-medium text-lg">Top Operations</h6>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Total Qty</th>
-            <th>Total Revenue</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in data?.top_operations" :key="item.item_id">
-            <td>{{ item.name }}</td>
-            <td>{{ item.total_qty }}</td>
-            <td>{{ item.total_revenue }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="col-span-2 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg">
-      <h6 class="font-medium text-lg">Top Spareparts</h6>
-      <table>
-        <thead>
-          <tr>
-            <th>Name</th>
-            <th>Total Qty</th>
-            <th>Total Revenue</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in data?.top_spareparts" :key="item.item_id">
-            <td>{{ item.name }}</td>
-            <td>{{ item.total_qty }}</td>
-            <td>{{ item.total_revenue }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="col-span-2 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg">
-      <h6 class="font-medium text-lg">Recent Transactions</h6>
-      <table>
-        <thead>
-          <tr>
-            <th>Sold At</th>
-            <th>Payment Method</th>
-            <th>Total Amount</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="item in data?.recent_transactions" :key="item.id">
-            <td>{{ formatDate(item.sold_at) }}</td>
-            <td>{{ item.payment_method }}</td>
-            <td>{{ item.total_amount }}</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+      </div>
+      <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg">
+        <UiDoughnutChart :labels="paymentMethodLabels" :data="paymentMethodData" />
+      </div>
+      <div
+        class="col-span-2 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg"
+      >
+        <h6 class="font-medium text-lg">Top Operations</h6>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Total Qty</th>
+              <th>Total Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in data?.top_operations" :key="item.item_id">
+              <td>{{ item.name }}</td>
+              <td>{{ item.total_qty }}</td>
+              <td>{{ item.total_revenue }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div
+        class="col-span-2 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg"
+      >
+        <h6 class="font-medium text-lg">Top Spareparts</h6>
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Total Qty</th>
+              <th>Total Revenue</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in data?.top_spareparts" :key="item.item_id">
+              <td>{{ item.name }}</td>
+              <td>{{ item.total_qty }}</td>
+              <td>{{ item.total_revenue }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div
+        class="col-span-2 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg"
+      >
+        <h6 class="font-medium text-lg">Recent Transactions</h6>
+        <table>
+          <thead>
+            <tr>
+              <th>Sold At</th>
+              <th>Payment Method</th>
+              <th>Total Amount</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="item in data?.recent_transactions" :key="item.id">
+              <td>{{ formatDate(item.sold_at) }}</td>
+              <td>{{ item.payment_method }}</td>
+              <td>{{ item.total_amount }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   </div>
 </template>

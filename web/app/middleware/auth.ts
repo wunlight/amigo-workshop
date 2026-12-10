@@ -10,7 +10,7 @@ export default defineNuxtRouteMiddleware(async () => {
   }
 
   try {
-    const res = await useRequestFetch()<MeResponse>('/api/v1/auth/me', {
+    const res = await useRequestFetch()<MeResponse>('/api/auth/me', {
       method: 'GET',
       credentials: 'include',
     })

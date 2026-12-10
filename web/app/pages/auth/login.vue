@@ -23,7 +23,7 @@ const handleLogin = async () => {
     return
   }
 
-  await $fetch<LoginResponse>('/api/v1/auth/login', {
+  await $fetch<LoginResponse>('/api/auth/login', {
     method: 'POST',
     body: formValue,
   })

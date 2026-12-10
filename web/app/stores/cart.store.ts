@@ -139,7 +139,7 @@ export const useCartStore = defineStore('cart', {
         localStorage.setItem(CHECKOUT_STORAGE_KEY, JSON.stringify(this.pendingCheckout))
       }
 
-      return await $fetch<CheckoutResponse>('/api/v1/sales', {
+      return await $fetch<CheckoutResponse>('/api/sales', {
         method: 'POST',
         body: this.pendingCheckout.payload,
       })

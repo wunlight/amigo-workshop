@@ -1,4 +1,3 @@
-
 export interface SalesSummary {
   total_revenue: number
   total_transactions: number

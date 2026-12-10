@@ -11,7 +11,7 @@ const {
   pending: operationPending,
   error: operationError,
   refresh: refreshOperation,
-} = useFetch<Operation[]>('/api/v1/operations', {
+} = useFetch<Operation[]>('/api/operations', {
   key: 'operations',
   default: () => [],
 })
@@ -21,7 +21,7 @@ const {
   pending: sparepartPending,
   error: sparepartError,
   refresh: refreshSparepart,
-} = useFetch<Sparepart[]>('/api/v1/spareparts', {
+} = useFetch<Sparepart[]>('/api/spareparts', {
   key: 'spareparts',
   default: () => [],
 })
@@ -95,7 +95,7 @@ const submitForm = async () => {
   try {
     switch (formType.value) {
       case 'operation':
-        const createdOperation = await $fetch('/api/v1/operations', {
+        const createdOperation = await $fetch('/api/operations', {
           method: 'POST',
           body: operationForm.value,
         })
@@ -105,7 +105,7 @@ const submitForm = async () => {
         closeForm()
         break
       case 'sparepart':
-        const createdSparepart = await $fetch('/api/v1/spareparts', {
+        const createdSparepart = await $fetch('/api/spareparts', {
           method: 'POST',
           body: sparepartForm.value,
         })

@@ -7,8 +7,8 @@ import {
   LinearScale,
   Title,
   Tooltip,
-} from 'chart.js';
-import { Bar } from 'vue-chartjs';
+} from 'chart.js'
+import { Bar } from 'vue-chartjs'
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale)
 

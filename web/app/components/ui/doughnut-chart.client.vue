@@ -1,12 +1,6 @@
 <script setup lang="ts">
-import {
-  ArcElement,
-  Chart as ChartJS,
-  Legend,
-  Title,
-  Tooltip,
-} from 'chart.js';
-import { Doughnut } from 'vue-chartjs';
+import { ArcElement, Chart as ChartJS, Legend, Title, Tooltip } from 'chart.js'
+import { Doughnut } from 'vue-chartjs'
 
 ChartJS.register(ArcElement, Title, Tooltip, Legend)
 
@@ -40,9 +34,7 @@ const chartData = computed(() => ({
     {
       label: props.label,
       data: props.data,
-      backgroundColor: props.labels.map(
-        (_, i) => props.colors[i % props.colors.length],
-      ),
+      backgroundColor: props.labels.map((_, i) => props.colors[i % props.colors.length]),
       borderWidth: 2,
     },
   ],

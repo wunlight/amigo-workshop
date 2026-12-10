@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useToastStore, type ToastSeverity } from '~/stores/toast.store';
+import { useToastStore, type ToastSeverity } from '~/stores/toast.store'
 
 const toast = useToastStore()
 

@@ -3,7 +3,7 @@ const authStore = useAuthStore()
 const toast = useToast()
 
 const handleLogout = async () => {
-  await $fetch('/api/v1/auth/logout', {
+  await $fetch('/api/auth/logout', {
     method: 'POST',
     credentials: 'include',
   }).finally(() => {

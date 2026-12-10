@@ -10,7 +10,7 @@ const {
   pending,
   error,
   refresh,
-} = useFetch<Operation[]>('/api/v1/operations', {
+} = useFetch<Operation[]>('/api/operations', {
   key: 'operations',
   default: () => [],
 })
@@ -38,7 +38,7 @@ const openForm = async (id?: string) => {
   }
 
   try {
-    const operation = await $fetch<Operation>(`/api/v1/operations/${id}`)
+    const operation = await $fetch<Operation>(`/api/operations/${id}`)
 
     resetForm({
       name: operation.name,
@@ -61,7 +61,7 @@ const closeForm = () => {
 const submitForm = async () => {
   const payload = form.value
   if (formIdCtx.value) {
-    const updatedOperation = await $fetch<Operation>(`/api/v1/operations/${formIdCtx.value}`, {
+    const updatedOperation = await $fetch<Operation>(`/api/operations/${formIdCtx.value}`, {
       method: 'PUT',
       body: payload,
     })
@@ -70,7 +70,7 @@ const submitForm = async () => {
       operations.value![index] = updatedOperation
     }
   } else {
-    const newOperation = await $fetch<Operation>('/api/v1/operations', {
+    const newOperation = await $fetch<Operation>('/api/operations', {
       method: 'POST',
       body: payload,
     })

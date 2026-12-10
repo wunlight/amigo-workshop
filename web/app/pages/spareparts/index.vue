@@ -10,7 +10,7 @@ const {
   pending,
   error,
   refresh,
-} = useFetch<Sparepart[]>('/api/v1/spareparts', {
+} = useFetch<Sparepart[]>('/api/spareparts', {
   key: 'spareparts',
   default: () => [],
 })
@@ -38,7 +38,7 @@ const openForm = async (id?: string) => {
   }
 
   try {
-    const sparepart = await $fetch<Sparepart>(`/api/v1/spareparts/${id}`)
+    const sparepart = await $fetch<Sparepart>(`/api/spareparts/${id}`)
 
     resetForm({
       name: sparepart.name,
@@ -61,7 +61,7 @@ const closeForm = () => {
 const submitForm = async () => {
   const payload = form.value
   if (formIdCtx.value) {
-    const updatedSparepart = await $fetch<Sparepart>(`/api/v1/spareparts/${formIdCtx.value}`, {
+    const updatedSparepart = await $fetch<Sparepart>(`/api/spareparts/${formIdCtx.value}`, {
       method: 'PUT',
       body: payload,
     })
@@ -70,7 +70,7 @@ const submitForm = async () => {
       spareparts.value![index] = updatedSparepart
     }
   } else {
-    const newSparepart = await $fetch<Sparepart>('/api/v1/spareparts', {
+    const newSparepart = await $fetch<Sparepart>('/api/spareparts', {
       method: 'POST',
       body: payload,
     })
