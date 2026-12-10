@@ -24,8 +24,8 @@ func (s *Service) Create(ctx context.Context, payload OperationPayload) (Operati
 	return toOperationResponse(op), nil
 }
 
-func (s *Service) List(ctx context.Context) ([]OperationResponse, error) {
-	ops, err := s.repo.List(ctx)
+func (s *Service) List(ctx context.Context, search string) ([]OperationResponse, error) {
+	ops, err := s.repo.List(ctx, search)
 	if err != nil {
 		return nil, err
 	}

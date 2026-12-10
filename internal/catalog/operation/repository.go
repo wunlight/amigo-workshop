@@ -10,7 +10,7 @@ import (
 
 type Repository interface {
 	Insert(ctx context.Context, payload OperationPayload) (OperationRecord, error)
-	List(ctx context.Context) ([]OperationRecord, error)
+	List(ctx context.Context, search string) ([]OperationRecord, error)
 	GetByID(ctx context.Context, id string) (OperationRecord, error)
 	Update(ctx context.Context, id string, payload OperationPayload) (OperationRecord, error)
 	Activate(ctx context.Context, id string) (OperationRecord, error)
@@ -47,15 +47,18 @@ func (r *repository) Insert(ctx context.Context, payload OperationPayload) (Oper
 	return opRec, nil
 }
 
-func (r *repository) List(ctx context.Context) ([]OperationRecord, error) {
-	const query = `
+func (r *repository) List(ctx context.Context, search string) ([]OperationRecord, error) {
+	query := `
 		SELECT
 			id, name, default_price, is_active, created_at, updated_at
 		FROM operations
 		WHERE is_active = TRUE
-		ORDER BY name ASC`
+		  AND ($1 = '' OR name ILIKE '%' || $1 || '%')
+    ORDER BY name ASC`
 
-	rows, err := r.db.QueryContext(ctx, query)
+	query += ` ORDER BY name ASC`
+
+	rows, err := r.db.QueryContext(ctx, query, search)
 	if err != nil {
 		return nil, mapError(err)
 	}

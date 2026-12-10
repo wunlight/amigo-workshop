@@ -10,7 +10,7 @@ import (
 
 type Repository interface {
 	Insert(ctx context.Context, payload SparepartPayload) (SparepartRecord, error)
-	List(ctx context.Context) ([]SparepartRecord, error)
+	List(ctx context.Context, search string) ([]SparepartRecord, error)
 	GetByID(ctx context.Context, id string) (SparepartRecord, error)
 	Update(ctx context.Context, id string, payload SparepartPayload) (SparepartRecord, error)
 	Activate(ctx context.Context, id string) (SparepartRecord, error)
@@ -47,15 +47,16 @@ func (r *repository) Insert(ctx context.Context, payload SparepartPayload) (Spar
 	return spRec, nil
 }
 
-func (r *repository) List(ctx context.Context) ([]SparepartRecord, error) {
-	const query = `
+func (r *repository) List(ctx context.Context, search string) ([]SparepartRecord, error) {
+	query := `
 		SELECT
 			id, name, default_price, is_active, created_at, updated_at
 		FROM spareparts
 		WHERE is_active = TRUE
-		ORDER BY name ASC`
+		  AND ($1 = '' OR name ILIKE '%' || $1 || '%')
+    ORDER BY name ASC`
 
-	rows, err := r.db.QueryContext(ctx, query)
+	rows, err := r.db.QueryContext(ctx, query, search)
 	if err != nil {
 		return nil, mapError(err)
 	}

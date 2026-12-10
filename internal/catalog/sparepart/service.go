@@ -24,8 +24,8 @@ func (s *Service) Create(ctx context.Context, payload SparepartPayload) (Sparepa
 	return toSparepartResponse(sp), nil
 }
 
-func (s *Service) List(ctx context.Context) ([]SparepartResponse, error) {
-	sps, err := s.repo.List(ctx)
+func (s *Service) List(ctx context.Context, search string) ([]SparepartResponse, error) {
+	sps, err := s.repo.List(ctx, search)
 	if err != nil {
 		return nil, err
 	}

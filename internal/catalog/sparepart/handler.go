@@ -42,7 +42,8 @@ func (h *Handler) Create(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	resp, err := h.svc.List(r.Context())
+	search := r.URL.Query().Get("search")
+	resp, err := h.svc.List(r.Context(), search)
 	if err != nil {
 		h.handleError(w, r, err)
 		return
