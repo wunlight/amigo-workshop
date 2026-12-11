@@ -13,7 +13,7 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="flex items-center p-3 bg-slate-50 border border-slate-300 rounded-md">
+  <div class="flex items-center gap-3 p-3 bg-slate-50 border border-slate-300 rounded-md">
     <div class="space-y-0.5 w-full">
       <h6 class="line-clamp-1 font-medium">{{ data.name }}</h6>
       <p class="text-sm text-slate-500">Rp. {{ data.default_price.toLocaleString('id-ID') }}</p>

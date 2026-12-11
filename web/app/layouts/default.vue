@@ -24,40 +24,55 @@ const handleLogout = async () => {
           <li>
             <NuxtLink to="/dashboard" v-slot="{ isExactActive }">
               <button
-                class="hover:underline hover:text-blue-500"
+                class="gap-2! hover:underline hover:text-blue-500"
                 :class="{ 'text-blue-500': isExactActive }"
               >
-                Dashboard
+                <span class="icon-[tabler--layout-dashboard]"></span>
+                <span>Dashboard</span>
               </button>
             </NuxtLink>
           </li>
           <li>
             <NuxtLink to="/" v-slot="{ isExactActive }">
               <button
-                class="hover:underline hover:text-blue-500"
+                class="gap-2! hover:underline hover:text-blue-500"
                 :class="{ 'text-blue-500': isExactActive }"
               >
-                Cashier
+                <span class="icon-[tabler--cash-register]"></span>
+                <span>Cashier</span>
               </button>
             </NuxtLink>
           </li>
           <li>
             <NuxtLink to="/operations" v-slot="{ isExactActive }">
               <button
-                class="hover:underline hover:text-blue-500"
+                class="gap-2! hover:underline hover:text-blue-500"
                 :class="{ 'text-blue-500': isExactActive }"
               >
-                Operations
+                <span class="icon-[tabler--tool]"></span>
+                <span>Operations</span>
               </button>
             </NuxtLink>
           </li>
           <li>
             <NuxtLink to="/spareparts" v-slot="{ isExactActive }">
               <button
+                class="gap-2! hover:underline hover:text-blue-500"
+                :class="{ 'text-blue-500': isExactActive }"
+              >
+                <span class="icon-[tabler--settings]"></span>
+                <span>Spareparts</span>
+              </button>
+            </NuxtLink>
+          </li>
+          <li>
+            <NuxtLink to="/transaction/history" v-slot="{ isExactActive }">
+              <button
                 class="hover:underline hover:text-blue-500"
                 :class="{ 'text-blue-500': isExactActive }"
               >
-                Spareparts
+                <span class="icon-[tabler--receipt]"></span>
+                <span>Transaction History</span>
               </button>
             </NuxtLink>
           </li>
@@ -65,7 +80,7 @@ const handleLogout = async () => {
       </nav>
 
       <div class="flex items-center gap-3">
-        <span>{{ authStore.username }}</span>
+        <span class="px-1.5 text-slate-700 bg-slate-200 border border-slate-300 rounded">{{ authStore.username }}</span>
         <button class="hover:text-red-500 hover:bg-red-200" @click="handleLogout">
           <span class="icon-[tabler--logout]"></span>
         </button>
