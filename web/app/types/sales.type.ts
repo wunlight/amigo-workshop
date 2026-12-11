@@ -39,3 +39,19 @@ export interface DashboardResponse {
   top_operations: TopSellingItem[]
   top_spareparts: TopSellingItem[]
 }
+
+export interface OrderItemResponse {
+  id: string
+  name: string
+  qty: number
+  unit_price: number
+  subtotal: number
+}
+
+export interface OrderResponse {
+  id: string
+  sold_at: string
+  payment_method: PaymentMethod
+  total_amount: number
+  items: OrderItemResponse[]
+}
