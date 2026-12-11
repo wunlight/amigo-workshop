@@ -68,7 +68,7 @@ const handleLogout = async () => {
           <li>
             <NuxtLink to="/transaction/history" v-slot="{ isExactActive }">
               <button
-                class="hover:underline hover:text-blue-500"
+                class="gap-2! hover:underline hover:text-blue-500"
                 :class="{ 'text-blue-500': isExactActive }"
               >
                 <span class="icon-[tabler--receipt]"></span>

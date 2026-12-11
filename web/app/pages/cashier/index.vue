@@ -231,7 +231,7 @@ onMounted(() => {
         </button>
       </div>
       <div v-else-if="operations?.length <= 0" class="text-center">No operation found.</div>
-      <div v-else class="shrink-0 flex gap-3 overflow-x-auto">
+      <div v-else class="no-scrollbar shrink-0 flex gap-3 overflow-x-auto">
         <OperationCatalogCard
           v-for="item in operations"
           :key="item.id"
@@ -270,7 +270,7 @@ onMounted(() => {
         </button>
       </div>
       <div v-else-if="spareparts?.length <= 0" class="text-center">No sparepart found.</div>
-      <div v-else class="grid grid-cols-4 gap-3 min-h-0 max-h-full overflow-y-auto">
+      <div v-else class="no-scrollbar grid grid-cols-4 gap-3 min-h-0 max-h-full overflow-y-auto">
         <SparepartCatalogCard
           v-for="item in spareparts"
           :key="item.id"
@@ -296,7 +296,8 @@ onMounted(() => {
       </div>
       <hr class="my-3" />
       <div class="flex flex-col gap-1.5 min-h-0 h-full overflow-y-auto">
-        <CartItem
+        <template v-if="cart.items.length > 0">
+          <CartItem
           v-for="item in cart.items"
           :key="item.lineId"
           :data="item"
@@ -305,7 +306,9 @@ onMounted(() => {
           @inc-qty="cart.incQty"
           @dec-qty="cart.decQty"
           @update-price="cart.updatePrice"
-        />
+          />
+        </template>
+        <p v-else class="text-sm text-center text-slate-500">No items in cart.</p>
       </div>
       <hr class="my-3" />
       <div class="flex flex-col gap-1.5">
