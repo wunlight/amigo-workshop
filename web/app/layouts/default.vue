@@ -80,7 +80,9 @@ const handleLogout = async () => {
       </nav>
 
       <div class="flex items-center gap-3">
-        <span class="px-1.5 text-slate-700 bg-slate-200 border border-slate-300 rounded">{{ authStore.username }}</span>
+        <span class="px-1.5 text-slate-700 bg-slate-200 border border-slate-300 rounded">{{
+          authStore.username
+        }}</span>
         <button class="hover:text-red-500 hover:bg-red-200" @click="handleLogout">
           <span class="icon-[tabler--logout]"></span>
         </button>

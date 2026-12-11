@@ -112,23 +112,13 @@ export const useCartStore = defineStore('cart', {
           idempotency_key: crypto.randomUUID(),
           payment_method: paymentMethod,
           notes,
-          spareparts: this.items
-            .filter((item) => item.type === 'sparepart')
-            .map((item) => ({
-              sparepart_id: item.refId,
-              name: item.name,
-              qty: item.qty,
-              unit_price: item.unitPrice,
-            })),
-          operations: this.items
-            .filter((item) => item.type === 'operation')
-            .map((item) => ({
-              operation_id: item.refId,
-              name: item.name,
-              qty: item.qty,
-              unit_price: item.unitPrice,
-            })),
-          created_by: '9ec21fd2-32a6-4029-91e7-0f7a3a144c11',
+          items: this.items.map((item) => ({
+            item_type: item.type,
+            item_id: item.refId,
+            name: item.name,
+            qty: item.qty,
+            unit_price: item.unitPrice,
+          })),
         }
 
         this.pendingCheckout = {

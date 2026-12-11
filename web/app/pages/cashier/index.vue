@@ -298,14 +298,14 @@ onMounted(() => {
       <div class="flex flex-col gap-1.5 min-h-0 h-full overflow-y-auto">
         <template v-if="cart.items.length > 0">
           <CartItem
-          v-for="item in cart.items"
-          :key="item.lineId"
-          :data="item"
-          :qty="cart.getItemQty(item.refId)"
-          @remove-item="cart.removeItem"
-          @inc-qty="cart.incQty"
-          @dec-qty="cart.decQty"
-          @update-price="cart.updatePrice"
+            v-for="item in cart.items"
+            :key="item.lineId"
+            :data="item"
+            :qty="cart.getItemQty(item.refId)"
+            @remove-item="cart.removeItem"
+            @inc-qty="cart.incQty"
+            @dec-qty="cart.decQty"
+            @update-price="cart.updatePrice"
           />
         </template>
         <p v-else class="text-sm text-center text-slate-500">No items in cart.</p>

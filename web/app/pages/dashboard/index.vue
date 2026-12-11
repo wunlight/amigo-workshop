@@ -33,16 +33,6 @@ const paymentMethodLabels = computed<string[]>(() =>
 const paymentMethodData = computed<number[]>(() =>
   (data.value?.payment_methods ?? []).map((item) => item.total_revenue),
 )
-
-const formatDate = (input: string) => {
-  const date = new Date(input)
-  const formatted = new Intl.DateTimeFormat('id-ID', {
-    timeZone: 'Asia/Jakarta',
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
-  return formatted
-}
 </script>
 
 <template>
