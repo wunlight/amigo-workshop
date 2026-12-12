@@ -14,7 +14,7 @@ type Repository interface {
 	CreateCompleted(ctx context.Context, input OrderRecord) (OrderRecord, error)
 	GetByID(ctx context.Context, id string) (OrderRecord, error)
 	GetByIdempotencyKey(ctx context.Context, key string) (OrderRecord, error)
-	List(ctx context.Context) ([]OrderRecord, error)
+	List(ctx context.Context, params PaginationParams) ([]OrderRecord, int64, error)
 	Void(ctx context.Context, orderID, userID, reason string) error
 }
 
@@ -72,8 +72,6 @@ func (r *repository) CreateCompleted(ctx context.Context, input OrderRecord) (Or
 	if err != nil {
 		return OrderRecord{}, fmt.Errorf("insert sale: %w", err)
 	}
-
-	input.ID = orderID
 
 	if err := r.insertSparepartItems(ctx, tx, orderID, input.Items); err != nil {
 		return OrderRecord{}, err
@@ -242,34 +240,34 @@ func (r *repository) GetByIdempotencyKey(ctx context.Context, key string) (Order
 
 func (r *repository) loadItems(ctx context.Context, db DBTX, o *OrderRecord) error {
 	rows, err := db.QueryContext(ctx, `
-        SELECT
-            id,
-            sale_id,
-            'sparepart' AS item_type,
-            sparepart_id,
-            NULL::uuid AS operation_id,
-            name,
-            qty,
-            unit_price,
-            subtotal
-        FROM sale_sparepart_items
-        WHERE sale_id = $1
+		SELECT
+			id,
+			sale_id,
+			'sparepart' AS item_type,
+			sparepart_id,
+			NULL::uuid AS operation_id,
+			name,
+			qty,
+			unit_price,
+			subtotal
+		FROM sale_sparepart_items
+		WHERE sale_id = $1
 
-        UNION ALL
+		UNION ALL
 
-        SELECT
-            id,
-            sale_id,
-            'operation' AS item_type,
-            NULL::uuid AS sparepart_id,
-            operation_id,
-            name,
-            qty,
-            unit_price,
-            subtotal
-        FROM sale_operation_items
-        WHERE sale_id = $1
-    `, o.ID)
+		SELECT
+			id,
+			sale_id,
+			'operation' AS item_type,
+			NULL::uuid AS sparepart_id,
+			operation_id,
+			name,
+			qty,
+			unit_price,
+			subtotal
+		FROM sale_operation_items
+		WHERE sale_id = $1`,
+		o.ID)
 	if err != nil {
 		return fmt.Errorf("query sale items: %w", err)
 	}
@@ -317,8 +315,48 @@ func (r *repository) loadItems(ctx context.Context, db DBTX, o *OrderRecord) err
 	return nil
 }
 
-func (r *repository) List(ctx context.Context) ([]OrderRecord, error) {
-	const q = `
+func (r *repository) List(ctx context.Context, params PaginationParams) ([]OrderRecord, int64, error) {
+	whereClause := ""
+	args := []any{}
+	argIndex := 1
+
+	if params.StartDate != nil {
+		whereClause += fmt.Sprintf(" WHERE sold_at >= $%d", argIndex)
+		args = append(args, *params.StartDate)
+		argIndex++
+	}
+
+	if params.EndDate != nil {
+		if whereClause == "" {
+			whereClause += " WHERE "
+		} else {
+			whereClause += " AND "
+		}
+		whereClause += fmt.Sprintf(" sold_at < $%d", argIndex)
+		args = append(args, *params.EndDate)
+		argIndex++
+	}
+
+	orderClause := " ORDER BY sold_at DESC, id DESC"
+
+	countQuery := "SELECT COUNT(*) FROM sales" + whereClause
+	var total int64
+	err := r.db.QueryRowContext(ctx, countQuery, args...).Scan(&total)
+	if err != nil {
+		return nil, 0, fmt.Errorf("count sales: %w", err)
+	}
+
+	limit := params.Limit
+	if limit <= 0 {
+		limit = 15
+	}
+	page := params.Page
+	if page <= 0 {
+		page = 1
+	}
+	offset := (page - 1) * limit
+
+	selectQuery := fmt.Sprintf(`
 		SELECT
 			id,
 			idempotency_key,
@@ -332,12 +370,16 @@ func (r *repository) List(ctx context.Context) ([]OrderRecord, error) {
 			created_at,
 			created_by
 		FROM sales
-		ORDER BY sold_at, id DESC
-	`
+		%s
+		%s
+		LIMIT $%d OFFSET $%d
+	`, whereClause, orderClause, argIndex, argIndex+1)
 
-	rows, err := r.db.QueryContext(ctx, q)
+	args = append(args, limit, offset)
+
+	rows, err := r.db.QueryContext(ctx, selectQuery, args...)
 	if err != nil {
-		return nil, fmt.Errorf("list sales: %w", err)
+		return nil, 0, fmt.Errorf("list sales: %w", err)
 	}
 	defer rows.Close()
 
@@ -346,16 +388,16 @@ func (r *repository) List(ctx context.Context) ([]OrderRecord, error) {
 	for rows.Next() {
 		o, err := scanOrder(rows)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		result = append(result, o)
 	}
 
 	if err := rows.Err(); err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 
-	return result, nil
+	return result, total, nil
 }
 
 type rowScanner interface {

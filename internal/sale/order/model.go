@@ -201,6 +201,27 @@ type OrderItemResponse struct {
 	Subtotal    int32      `json:"subtotal"`
 }
 
+type PaginationParams struct {
+	Page      int
+	Limit     int
+	StartDate *time.Time
+	EndDate   *time.Time
+}
+
+func DefaultPaginationParams() PaginationParams {
+	return PaginationParams{
+		Page:  1,
+		Limit: 15,
+	}
+}
+
+type ListResponse struct {
+	Data       []OrderResponse `json:"data"`
+	PrevPage   *int            `json:"prev_page,omitempty"`
+	NextPage   *int            `json:"next_page,omitempty"`
+	Total      int64           `json:"total"`
+}
+
 func toOrderResponse(o OrderRecord) OrderResponse {
 	items := make([]OrderItemResponse, len(o.Items))
 	for i, item := range o.Items {

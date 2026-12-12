@@ -3,6 +3,8 @@ package order
 import (
 	"log/slog"
 	"net/http"
+	"strconv"
+	"time"
 
 	"github.com/wunlight/amigo/internal/shared/json"
 )
@@ -45,7 +47,37 @@ func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h *Handler) List(w http.ResponseWriter, r *http.Request) {
-	resp, err := h.svc.List(r.Context())
+	params := DefaultPaginationParams()
+
+	pageStr := r.URL.Query().Get("page")
+	if pageStr != "" {
+		if page, err := strconv.Atoi(pageStr); err == nil && page > 0 {
+			params.Page = page
+		}
+	}
+
+	limitStr := r.URL.Query().Get("limit")
+	if limitStr != "" {
+		if limit, err := strconv.Atoi(limitStr); err == nil && limit > 0 && limit <= 100 {
+			params.Limit = limit
+		}
+	}
+
+	startDateStr := r.URL.Query().Get("start_date")
+	if startDateStr != "" {
+		if startDate, err := time.Parse(time.RFC3339, startDateStr); err == nil {
+			params.StartDate = &startDate
+		}
+	}
+
+	endDateStr := r.URL.Query().Get("end_date")
+	if endDateStr != "" {
+		if endDate, err := time.Parse(time.RFC3339, endDateStr); err == nil {
+			params.EndDate = &endDate
+		}
+	}
+
+	resp, err := h.svc.List(r.Context(), params)
 	if err != nil {
 		h.handleError(w, r, err)
 		return

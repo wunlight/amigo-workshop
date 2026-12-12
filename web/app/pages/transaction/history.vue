@@ -1,18 +1,32 @@
 <script setup lang="ts">
-import type { RecentTransaction, OrderResponse } from '@/types/sales.type'
+import type { OrderResponse, PaginatedSalesResponse } from '@/types/sales.type'
 
-const {
-  data: transactions,
-  pending,
-  error,
-  refresh,
-} = useFetch<RecentTransaction[]>('/api/sales', {
-  key: 'sales',
-  default: () => [],
-})
-
+const currentPage = ref(1)
 const showDialog = ref<boolean>(false)
 const transactionDetail = ref<OrderResponse | null>(null)
+const prevPage = ref<number | null>(null)
+const nextPage = ref<number | null>(null)
+const total = ref(0)
+
+const { data: salesData, pending, error, refresh } = useFetch<PaginatedSalesResponse>('/api/sales', {
+  key: 'sales',
+  default: () => ({ data: [], prev_page: null, next_page: null, total: 0 }),
+  query: {
+    page: currentPage,
+    limit: 15,
+  },
+  watch: [currentPage],
+})
+
+const transactions = computed(() => salesData.value?.data || [])
+
+watch(() => salesData.value, (newData) => {
+  if (newData) {
+    prevPage.value = newData.prev_page
+    nextPage.value = newData.next_page
+    total.value = newData.total
+  }
+}, { immediate: true })
 
 const closeDialog = () => {
   showDialog.value = false
@@ -26,10 +40,22 @@ const showTransactionDetail = async (id: string) => {
   showDialog.value = true
   transactionDetail.value = res
 }
+
+const goToPrevPage = () => {
+  if (prevPage.value) {
+    currentPage.value = prevPage.value
+  }
+}
+
+const goToNextPage = () => {
+  if (nextPage.value) {
+    currentPage.value = nextPage.value
+  }
+}
 </script>
 
 <template>
-  <div class="flex flex-col mx-auto py-6 w-full max-w-7xl">
+  <div class="flex flex-col gap-6 mx-auto py-6 w-full max-w-7xl">
     <div class="flex flex-col gap-3 p-3 bg-white border border-slate-300 rounded-lg">
       <table class="w-full">
         <thead>
@@ -55,6 +81,26 @@ const showTransactionDetail = async (id: string) => {
           </tr>
         </tbody>
       </table>
+
+      <div class="flex justify-end items-center gap-1.5">
+        <button
+          class="hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="!prevPage"
+          @click="goToPrevPage"
+        >
+          <span class="icon-[tabler--chevron-left]"></span>
+        </button>
+        <span class="text-sm text-slate-600">
+          Page {{ currentPage }} / {{ total > 0 ? Math.ceil(total / 15) : 1 }}
+        </span>
+        <button
+          class="hover:bg-slate-100 disabled:opacity-50 disabled:cursor-not-allowed"
+          :disabled="!nextPage"
+          @click="goToNextPage"
+        >
+          <span class="icon-[tabler--chevron-right]"></span>
+        </button>
+      </div>
     </div>
 
     <UiDialog v-model="showDialog">

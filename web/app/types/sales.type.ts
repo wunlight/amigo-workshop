@@ -55,3 +55,10 @@ export interface OrderResponse {
   total_amount: number
   items: OrderItemResponse[]
 }
+
+export interface PaginatedSalesResponse {
+  data: RecentTransaction[]
+  prev_page: number | null
+  next_page: number | null
+  total: number
+}

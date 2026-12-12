@@ -36,17 +36,33 @@ func (s *Service) GetByID(ctx context.Context, id string) (OrderResponse, error)
 	return toOrderResponse(order), nil
 }
 
-func (s *Service) List(ctx context.Context) ([]OrderResponse, error) {
-	orders, err := s.repo.List(ctx)
+func (s *Service) List(ctx context.Context, params PaginationParams) (ListResponse, error) {
+	orders, total, err := s.repo.List(ctx, params)
 	if err != nil {
-		return nil, err
+		return ListResponse{}, err
 	}
 
 	result := make([]OrderResponse, 0, len(orders))
 	for _, o := range orders {
 		result = append(result, toOrderResponse(o))
 	}
-	return result, nil
+
+	var prevPage, nextPage *int
+	if params.Page > 1 {
+		p := params.Page - 1
+		prevPage = &p
+	}
+	if int64(params.Page*params.Limit) < total {
+		p := params.Page + 1
+		nextPage = &p
+	}
+
+	return ListResponse{
+		Data:     result,
+		PrevPage: prevPage,
+		NextPage: nextPage,
+		Total:    total,
+	}, nil
 }
 
 func (s *Service) Void(ctx context.Context, id string, userID string, reason string) error {
