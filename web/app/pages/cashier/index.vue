@@ -349,7 +349,7 @@ onMounted(() => {
         <OperationForm v-if="formType === 'operation'" v-model="operationForm" />
         <SparepartForm v-else-if="formType === 'sparepart'" v-model="sparepartForm" />
         <CheckoutForm v-else-if="formType === 'checkout'" v-model="checkoutForm" />
-        <CheckoutReceiptForm v-else-if="formType === 'receipt'" v-model="receiptForm" />
+        <CheckoutReceiptForm v-else-if="formType === 'receipt'" v-model="receiptForm" :receipt="receiptForm.checkoutResponse" />
         <hr class="my-3" />
         <div class="flex justify-end gap-3">
           <button class="text-slate-700 border border-slate-300" @click="closeForm">Cancel</button>
