@@ -16,8 +16,8 @@ type SparepartRecord struct {
 }
 
 type SparepartPayload struct {
-	Name         string
-	DefaultPrice int32
+	Name         string `json:"name"`
+	DefaultPrice int32  `json:"default_price"`
 }
 
 const maxNameLen = 200
