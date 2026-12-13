@@ -54,6 +54,9 @@ export interface OrderResponse {
   payment_method: PaymentMethod
   total_amount: number
   items: OrderItemResponse[]
+  voided_at?: string | null
+  voided_by?: string | null
+  void_reason?: string | null
 }
 
 export interface PaginatedSalesResponse {

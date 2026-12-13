@@ -22,6 +22,7 @@ func (h *Handler) RegisterRoutes(mux *http.ServeMux, mw func(http.Handler) http.
 	mux.Handle("POST /sales", mw(http.HandlerFunc(h.Checkout)))
 	mux.Handle("GET /sales", mw(http.HandlerFunc(h.List)))
 	mux.Handle("GET /sales/{id}", mw(http.HandlerFunc(h.GetByID)))
+	mux.Handle("POST /sales/{id}/void", mw(http.HandlerFunc(h.Void)))
 }
 
 func (h *Handler) Checkout(w http.ResponseWriter, r *http.Request) {
@@ -102,14 +103,44 @@ func (h *Handler) GetByID(w http.ResponseWriter, r *http.Request) {
 	json.WriteResponse(w, http.StatusOK, resp)
 }
 
+func (h *Handler) Void(w http.ResponseWriter, r *http.Request) {
+	id := r.PathValue("id")
+	if id == "" {
+		json.WriteError(w, http.StatusBadRequest, "missing id")
+		return
+	}
+
+	var req struct {
+		Reason string `json:"reason"`
+	}
+	if err := json.Decode(w, r, &req); err != nil {
+		json.WriteError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+
+	userID := r.Context().Value("user_id")
+	if userID == nil {
+		json.WriteError(w, http.StatusUnauthorized, "unauthorized")
+		return
+	}
+
+	if err := h.svc.Void(r.Context(), id, userID.(string), req.Reason); err != nil {
+		h.handleError(w, r, err)
+		return
+	}
+
+	json.WriteResponse(w, http.StatusOK, map[string]string{"message": "sale voided"})
+}
+
 func (h *Handler) handleError(w http.ResponseWriter, r *http.Request, err error) {
 	switch err {
 	case ErrOrderNotFound:
 		json.WriteError(w, http.StatusNotFound, err.Error())
 	case ErrIdempotencyKeyRequired, ErrInvalidPaymentMethod, ErrItemRequired, ErrTooManyItems,
-		ErrInvalidItemType, ErrItemIDRequired, ErrItemNameRequired, ErrInvalidQty, ErrInvalidUnitPrice:
+		ErrInvalidItemType, ErrItemIDRequired, ErrItemNameRequired, ErrInvalidQty, ErrInvalidUnitPrice,
+		ErrVoidReasonRequired:
 		json.WriteError(w, http.StatusBadRequest, err.Error())
-	case ErrAmountOverflow:
+	case ErrAmountOverflow, ErrOrderVoided:
 		json.WriteError(w, http.StatusBadRequest, err.Error())
 	default:
 		h.logger.Error("internal error", "err", err, "method", r.Method, "path", r.URL.Path)
