@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { DashboardResponse } from '~/types/sales.type'
 
+definePageMeta({
+  middleware: ['auth'],
+})
+
 const { data } = useFetch<DashboardResponse>('/api/dashboard', {
   key: 'dashboard',
 })

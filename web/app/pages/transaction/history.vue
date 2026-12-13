@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import type { OrderResponse, PaginatedSalesResponse } from '@/types/sales.type'
 
+definePageMeta({
+  middleware: ['auth'],
+})
+
 const showDialog = ref<boolean>(false)
 const dialogType = ref<'detail' | 'void' | null>(null)
 
