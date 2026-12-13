@@ -105,10 +105,12 @@ const paymentMethodData = computed<number[]>(() =>
         </div>
       </div>
 
-      <div class="col-span-3 p-3 bg-slate-50 border border-slate-300 rounded-lg">
+      <div class="col-span-3 flex flex-col gap-3 p-3 bg-slate-50 border border-slate-300 rounded-lg">
+        <h6 class="font-medium text-lg">Weekly Revenue</h6>
         <UiBarChart :labels="salesOverviewLabels" :data="salesOverviewData" label="Revenue" />
       </div>
       <div class="p-3 bg-slate-50 border border-slate-300 rounded-lg">
+        <h6 class="font-medium text-lg">Payment Method</h6>
         <UiDoughnutChart :labels="paymentMethodLabels" :data="paymentMethodData" />
       </div>
       <div
@@ -124,10 +126,17 @@ const paymentMethodData = computed<number[]>(() =>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in data?.top_operations" :key="item.item_id">
-              <td>{{ item.name }}</td>
-              <td>{{ item.total_qty }}</td>
-              <td>{{ item.total_revenue }}</td>
+            <template v-if="data && data.top_operations.length > 0">
+              <tr v-for="item in data.top_operations" :key="item.item_id">
+                <td>{{ item.name }}</td>
+                <td>{{ item.total_qty }}</td>
+                <td>{{ item.total_revenue }}</td>
+              </tr>
+            </template>
+            <tr v-else>
+              <td colspan="3" class="text-center">
+                <span class="text-slate-500">No Operation Sold Today.</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -145,10 +154,17 @@ const paymentMethodData = computed<number[]>(() =>
             </tr>
           </thead>
           <tbody>
+            <template v-if="data && data.top_spareparts.length > 0">
             <tr v-for="item in data?.top_spareparts" :key="item.item_id">
               <td>{{ item.name }}</td>
               <td>{{ item.total_qty }}</td>
               <td>{{ item.total_revenue }}</td>
+            </tr>
+            </template>
+            <tr v-else>
+              <td colspan="3" class="text-center">
+                <span class="text-slate-500">No Sparepart Sold Today.</span>
+              </td>
             </tr>
           </tbody>
         </table>
@@ -166,10 +182,17 @@ const paymentMethodData = computed<number[]>(() =>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in data?.recent_transactions" :key="item.id">
-              <td>{{ formatDate(item.sold_at) }}</td>
-              <td>{{ item.payment_method }}</td>
-              <td>{{ item.total_amount }}</td>
+            <template v-if="data && data.recent_transactions.length > 0">
+              <tr v-for="item in data?.recent_transactions" :key="item.id">
+                <td>{{ formatDate(item.sold_at) }}</td>
+                <td>{{ item.payment_method }}</td>
+                <td>{{ item.total_amount }}</td>
+              </tr>
+            </template>
+            <tr v-else>
+              <td colspan="3" class="text-center">
+                <span class="text-slate-500">No Recent Transactions.</span>
+              </td>
             </tr>
           </tbody>
         </table>
